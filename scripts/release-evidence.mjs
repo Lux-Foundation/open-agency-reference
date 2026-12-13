@@ -113,16 +113,26 @@ await new Promise((done) => {
 // 9. Headless browser self-test of the standalone file, with networking routed nowhere
 const chrome = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 if (chrome && !args.includes('--skip-browser')) {
-  const prof = mkdtempSync(join(tmpdir(), 'oa-chrome-'));
-  const netlog = join(prof, 'netlog.json');
-  const r = spawnSync(chrome, ['--headless=new', `--user-data-dir=${prof}`, '--no-first-run', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-default-apps',
-    '--proxy-server=http://127.0.0.1:9', '--host-resolver-rules=MAP * ~NOTFOUND', `--log-net-log=${netlog}`, '--virtual-time-budget=5000', '--dump-dom', `file://${bundle}#selftest`], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
-  const m = /<pre id="selftest-result">([\s\S]*?)<\/pre>/.exec(r.stdout ?? '');
-  const selftest = m ? m[1] : `NO OUTPUT (exit ${r.status})`;
-  // Keep only scheme://host/path: browser-internal URLs carry query strings (e.g. Chrome's own embedded keys).
-  const strip = (u) => u.split(/[?#]/)[0];
-  const urls = existsSync(netlog) ? [...new Set([...readFileSync(netlog, 'utf8').matchAll(/"url":"([^"]+)"/g)].map((x) => strip(x[1])))] : [];
+  // Headless Chrome occasionally crashes during its own shutdown (GPU teardown watchdog) before
+  // flushing output. Retry up to 3 times with a fresh profile; every attempt is recorded.
+  const attempts = [];
+  let selftest = '';
+  let netlog = '';
+  let prof = '';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (prof) rmSync(prof, { recursive: true, force: true });
+    prof = mkdtempSync(join(tmpdir(), 'oa-chrome-'));
+    netlog = join(prof, 'netlog.json');
+    const r = spawnSync(chrome, ['--headless=new', `--user-data-dir=${prof}`, '--no-first-run', '--disable-gpu', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-default-apps',
+      '--proxy-server=http://127.0.0.1:9', '--host-resolver-rules=MAP * ~NOTFOUND', `--log-net-log=${netlog}`, '--virtual-time-budget=5000', '--dump-dom', `file://${bundle}#selftest`], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+    const m = /<pre id="selftest-result">([\s\S]*?)<\/pre>/.exec(r.stdout ?? '');
+    selftest = m ? m[1] : `NO OUTPUT (exit ${r.status})`;
+    attempts.push(`attempt ${attempt}: exit ${r.status}, ${m ? (/SELFTEST OK/.test(selftest) ? 'SELFTEST OK' : 'SELFTEST FAILED') : 'no output'}`);
+    if (m) break; // a genuine FAILED result is not retried
+  }
+  const urls = existsSync(netlog) ? [...new Set([...readFileSync(netlog, 'utf8').matchAll(/"url":"([^"]+)"/g)].map((x) => x[1].split(/[?#]/)[0]))] : [];
   const pageOrigin = urls.filter((u) => /example\.invalid|^file:/.test(u));
+  selftest = `${attempts.join('\n')}\n\n${selftest}`;
   record('browser self-test of standalone demo (headless Chrome)', /SELFTEST OK/.test(selftest), selftest);
   record('browser network log: no request originated from the page', pageOrigin.length === 0, {
     note: 'All network requests were routed to an unreachable proxy and resolver. URLs listed are browser-internal background requests (none succeeded). The self-test deliberately attempts a request to https://example.invalid/, which must not appear here because the Content-Security-Policy blocks it before the network stack.',
