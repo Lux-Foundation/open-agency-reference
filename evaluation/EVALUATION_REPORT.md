@@ -1,21 +1,30 @@
-# Evaluation report: release candidate 0.1.0-rc.3
+# Evaluation report: release candidate 0.1.0-rc.4
+
+The library code (`src/`) is unchanged from rc.3. rc.4 changes the demo's styles (two accessibility
+fixes), the test runner, the documentation and the evaluation tooling.
 
 ## Summary
 
 | Evaluation | Result | Raw data |
 |------------|--------|----------|
-| Automated tests (`npm test`) | 61/61 pass, also with the network denied at the operating-system level | evidence package¹ |
+| Automated tests (`npm test`) | 61/61 pass on Node.js 20, 22, 24 and 26, also with the network denied at the operating-system level | evidence package¹; section 7 |
 | Open Agency Benchmark v0.1, reference implementation | **69/69** core cases, with refusal reasons checked; 0/6 known-limitation cases (as documented) | [benchmark-results.md](benchmark-results.md) |
 | Open Agency Benchmark v0.1, naive baseline (negative control) | 12/60 applicable core cases | [benchmark-results.md](benchmark-results.md) |
 | Bounded exhaustive state exploration, depth 6 | 63,363 distinct states, 292,644 transitions, **0 invariant violations** | [model-check-depth6.json](model-check-depth6.json) |
 | Seeded random walks (in test suite) | 40 × 60 steps, 0 violations | `tests/verification.test.js` |
 | Mutation testing | **23/23** non-equivalent injected bugs detected | [mutation-results.json](mutation-results.json) |
 | Browser self-test of the single-file demo (headless Chrome, network routed nowhere) | 12/12 checks pass, including a reported Content-Security-Policy violation for a deliberate request; no page-originated network request | evidence package¹ |
-| Independent pre-release review, two rounds | rc.1: 1 blocking, 8 should-fix, 1 minor. rc.2: 2 should-fix, 2 minor. All fixed or documented in rc.3 | section 6 |
+| Second JavaScript engine (JavaScriptCore) | identical benchmark outcomes; 0 model-check violations | section 7 |
+| Automated accessibility audit (WCAG 2.2 A/AA, mechanical subset; light and dark; 1280 and 320 px) | 0 issues | section 8 |
+| AI-assisted adversarial review, two rounds | rc.1: 1 blocking, 8 should-fix, 1 minor. rc.2: 2 should-fix, 2 minor. All fixed or documented in rc.3 | section 6 |
 
 ¹ The evidence package (raw logs from `scripts/release-evidence.mjs`, run on a fresh clone) is
 generated for each release candidate and distributed alongside it. It is not committed, because
-it is produced *from* a commit. Anyone can regenerate it with the commands in section 8.
+it is produced *from* a commit. Anyone can regenerate it with the commands in section 11.
+
+**What kind of evidence this is.** Every result above is *software verification*: it checks the code
+against its own specification. None of it is empirical validation with people. Section 9 sets out
+the distinctions.
 
 ## 1. What was evaluated
 
@@ -164,10 +173,11 @@ sequences or operations outside its alphabet. This is why the three layers are k
 
   The only URLs in the log are Chrome's own background services, and none of them succeeded.
 
-## 6. Independent review
+## 6. AI-assisted adversarial review
 
-An independent reviewer reviewed rc.1 with read-only access to the repository and no access to
-the authors' reasoning. The reviewer wrote attack scripts against the library. The main findings
+An AI reviewer, working independently of the authors, reviewed rc.1. It had read-only access to
+the repository and no access to the authors' reasoning. No human security professional has
+reviewed the code. The reviewer wrote attack scripts against the library. The main findings
 were:
 
 - **Prototype pollution** through crafted identifiers (blocking);
@@ -198,23 +208,54 @@ That the authors' own test suite, benchmark and model checker missed these issue
 result: one's own checks share one's own blind spots. Both review rounds used the same reviewer,
 so a review by a different, human security reviewer is still recommended before publication.
 
-## 7. Threats to validity
+## 7. Compatibility
+
+The test suite passes on the official Node.js 20.20.2, 22.24.0, 24.24.0 and 26.14.0 builds on macOS
+(arm64), each time with the network denied. `scripts/engine/check.js` runs the full benchmark, a
+depth-4 model check and random walks in any JavaScript engine. Under JavaScriptCore, the engine in
+Safari, every case outcome matches Node.js exactly. These checks found one real problem: on
+Node.js 24, `npm test` failed, because `node --test tests/` treats a directory differently there.
+It was fixed in rc.4. Linux, Windows, Firefox and Safari's user interface have not been tested.
+Details: [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md).
+
+## 8. Accessibility
+
+`scripts/a11y-check.mjs` audits the populated demo in headless Chrome against the mechanically
+checkable parts of WCAG 2.2 A and AA. It runs four variants: light and dark colour schemes, each at
+1280 px and 320 px wide. rc.4 has 0 issues. The audit is shown not to be vacuous: it reports 42
+issues against the rc.3 styles (undersized toggles and low-contrast placeholder text), and both
+were fixed. No testing with assistive technologies or their users has been done. Details:
+[docs/ACCESSIBILITY.md](../docs/ACCESSIBILITY.md).
+
+## 9. What this evidence does and does not establish
+
+| This evaluation provides | It does not provide |
+|---|---|
+| **Software verification:** the code behaves as its documentation specifies, under the tested conditions | **Empirical human validation:** no participant, practitioner or institution has used it. There is no evidence yet that these controls are understandable, wanted or effective in practice |
+| **Bounded model checking:** every sequence of up to 6 operations, from a fixed alphabet of 22, in a small world; plus seeded random walks of 60 steps | **Unrestricted proof:** no theorem prover or mechanised proof; longer sequences, larger worlds and operations outside the alphabet are not covered exhaustively |
+| **AI-assisted adversarial review:** two rounds by an AI reviewer working independently of the authors, which found real defects | **Independent human security review:** no human security professional has examined the code |
+| **Mutation testing:** the checks detect 23 deliberately planted bugs | Assurance against kinds of defects that were not planted |
+| **An author-written synthetic benchmark** that discriminates between a protective and a naive system | An independent benchmark, or results on any real system or real data |
+
+## 10. Threats to validity
 
 - **Same-author bias** in the benchmark and the model-check oracle (see above).
 - **Synthetic, English-only data.** No real participants and no real model outputs.
 - **Small model.** The state exploration covers a deliberately tiny world.
-- **Single platform.** All results were produced with Node.js 26.14 on macOS, and the browser
-  check with headless Chrome. Other runtimes and browsers have not been tested.
+- **Single operating system.** All results were produced on macOS: Node.js 20–26,
+  JavaScriptCore and headless Chrome. Linux, Windows, Firefox and Safari have not been tested.
 - **Trust assumption A1.** All authority results assume that the embedding code labels actors
   honestly ([THREAT_MODEL.md](../docs/THREAT_MODEL.md)).
 
-## 8. Reproducing
+## 11. Reproducing
 
 ```sh
 npm test                                  # 61 tests
 node bench/run.mjs --write                # regenerates benchmark-results.{json,md}
 node scripts/model-check.mjs 6 --write    # about 2–3 minutes; regenerates model-check-depth6.json
 node scripts/mutation-test.mjs --write    # about 2 minutes; regenerates mutation-results.json
+node scripts/a11y-check.mjs               # accessibility audit (needs Chrome)
+node scripts/engine/check.js              # cross-engine check; also: jsc -m scripts/engine/check.js
 node scripts/release-evidence.mjs         # all of the above plus CLI, server and browser checks
 ```
 

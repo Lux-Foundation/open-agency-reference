@@ -13,8 +13,9 @@ them directly.
 - **No regulatory compliance.** Nothing here has been assessed against GDPR, HIPAA, the EU AI Act or
   any other legal framework. Words like "consent" and "erasure" are used in their plain technical
   sense, not their legal sense.
-- **Not production-ready.** No security audit, no authentication, no encryption at rest, no
-  signatures, no performance engineering, no accessibility audit with assistive-technology users.
+- **Not production-ready.** No security audit by a human professional, no authentication, no
+  encryption at rest, no signatures, no performance engineering, no testing with
+  assistive-technology users, and testing on macOS only ([COMPATIBILITY.md](COMPATIBILITY.md)).
 - **No absolute security.** See [THREAT_MODEL.md](THREAT_MODEL.md) for the assumptions and the
   residual risks.
 - **No AI model.** The included interpreter is a rule-based simulator. Nothing in this repository

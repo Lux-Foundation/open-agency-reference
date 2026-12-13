@@ -1,6 +1,6 @@
 {
   "name": "open-agency-reference",
-  "version": "0.1.0-rc.3",
+  "version": "0.1.0-rc.4",
   "description": "Reference implementation of participant-controlled AI interpretations: evidence-linked claims, contestation and correction, consent-scoped sharing, and portable records. Offline, zero dependencies.",
   "private": true,
   "license": "UNLICENSED",
@@ -17,7 +17,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node scripts/run-tests.mjs",
     "bench": "node bench/run.mjs",
     "modelcheck": "node scripts/model-check.mjs",
     "demo": "node scripts/serve.mjs",

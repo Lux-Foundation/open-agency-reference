@@ -89,7 +89,8 @@ mark { background: var(--mark); color: inherit; }
 .uncertainty.contradiction { color: var(--warn); }
 .citations ul { margin: .2rem 0 .4rem; padding-left: 1.2rem; }
 .context { display: inline; }
-.context summary { display: inline; color: var(--accent); cursor: pointer; font-size: .85rem; }
+.context summary { display: inline-block; min-height: 24px; padding: .15rem 0; color: var(--accent); cursor: pointer; font-size: .85rem; }
+::placeholder { color: var(--muted); opacity: 1; }
 .context p { background: var(--bg); padding: .4rem .6rem; border-radius: 6px; }
 .history { margin: .4rem 0; font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }

@@ -39,11 +39,11 @@ const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' }).stdou
 const env = { node: process.version, platform: platform(), osRelease: release(), arch: arch(), commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain') !== '' };
 
 // 1. Tests
-step('unit and adversarial tests', process.execPath, ['--test', 'tests/'], { check: (r) => r.status === 0 && /# fail 0|ℹ fail 0/.test(r.stdout) });
+step('unit and adversarial tests', process.execPath, ['scripts/run-tests.mjs'], { check: (r) => r.status === 0 && /# fail 0|ℹ fail 0/.test(r.stdout) });
 
 // 2. Tests with the network denied by the operating system (macOS sandbox-exec)
 if (existsSync('/usr/bin/sandbox-exec')) {
-  step('tests with network denied (sandbox-exec)', '/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)(deny network*)', process.execPath, '--test', 'tests/'], { check: (r) => r.status === 0 && /fail 0/.test(r.stdout) });
+  step('tests with network denied (sandbox-exec)', '/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)(deny network*)', process.execPath, 'scripts/run-tests.mjs'], { check: (r) => r.status === 0 && /fail 0/.test(r.stdout) });
   const probe = 'const s=require("net").connect({host:"192.0.2.1",port:9,timeout:3000});s.on("error",e=>{console.log("blocked:",e.code);process.exit(0)});s.on("connect",()=>{console.log("CONNECTED");process.exit(1)});s.on("timeout",()=>{console.log("timeout: not blocked");process.exit(1)});';
   step('sandbox really blocks network (control probe to TEST-NET-1)', '/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)(deny network*)', process.execPath, '-e', probe], { check: (r) => r.status === 0 && /blocked: EPERM/.test(r.stdout) });
 } else {
@@ -142,6 +142,26 @@ if (chrome && !args.includes('--skip-browser')) {
   rmSync(prof, { recursive: true, force: true });
 } else {
   record('browser self-test of standalone demo (headless Chrome)', true, 'SKIPPED: no Chrome/Chromium found or --skip-browser');
+}
+
+// Automated accessibility audit (a mechanical subset of WCAG 2.2 A/AA), light and dark, 1280 and 320 px.
+if (chrome && !args.includes('--skip-browser')) {
+  step('accessibility audit of the demo (headless Chrome)', process.execPath, ['scripts/a11y-check.mjs', '--out', join(out, 'a11y-results.json')], { check: (r) => r.status === 0 && /A11Y OK/.test(r.stdout) });
+} else {
+  record('accessibility audit of the demo (headless Chrome)', true, 'SKIPPED: no Chrome/Chromium found or --skip-browser');
+}
+
+// Second JavaScript engine: JavaScriptCore (the engine in Safari), where the OS provides it.
+// Every benchmark outcome must match the Node.js run exactly (compared by digest).
+const engineLines = (txt) => (txt.match(/^benchmark .*$/gm) ?? []).join('\n');
+const nodeEngine = step('engine check under Node.js', process.execPath, ['scripts/engine/check.js'], { check: (r) => r.status === 0 && /0 violations/.test(r.stdout) });
+const jsc = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc';
+if (existsSync(jsc)) {
+  step('engine check under JavaScriptCore (Safari engine): identical outcomes', jsc, ['-m', 'scripts/engine/check.js'], {
+    check: (r) => r.status === 0 && engineLines(r.stdout) !== '' && engineLines(r.stdout) === engineLines(nodeEngine.stdout) && !/[1-9]\d* violations/.test(r.stdout),
+  });
+} else {
+  record('engine check under JavaScriptCore (Safari engine): identical outcomes', true, 'SKIPPED: JavaScriptCore shell not found');
 }
 
 const summary = { generatedAt: new Date().toISOString(), environment: env, standaloneSha256: h1, results, allPassed: results.every((r) => r.ok) };

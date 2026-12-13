@@ -53,7 +53,7 @@ for (const [id, file, from, to, desc, equivalent = false] of MUTANTS) {
     src = src.replace(a, () => b);
   }
   writeFileSync(path, src);
-  const tests = !run(dir, ['--test', 'tests/']);
+  const tests = !run(dir, ['scripts/run-tests.mjs']);
   const bench = !run(dir, ['bench/run.mjs']);
   const mc = !run(dir, ['--input-type=module', '-e', "import {modelCheck} from './verification/model-check.js'; process.exit(modelCheck({depth: 4}).violations.length ? 1 : 0)"]);
   rmSync(dir, { recursive: true, force: true });

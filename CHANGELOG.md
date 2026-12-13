@@ -1,8 +1,32 @@
 # Changelog
 
+## 0.1.0-rc.4 (unpublished)
+
+No changes to the library (`src/`).
+
+- **Documentation:**
+  - The README has been rewritten. It covers the structural problem the project addresses, the
+    architectural principles it demonstrates, its relationship to Lux Foundation's mission,
+    reproducible results with an explicit statement of what they do and do not show, a
+    walkthrough of the offline demo, limitations, and opportunities for independent adoption.
+  - New: `docs/COMPATIBILITY.md` and `docs/ACCESSIBILITY.md`.
+  - The evaluation report has new sections on compatibility, accessibility, and what the evidence
+    establishes.
+- **Compatibility fix:** `npm test` failed on Node.js 24 (`node --test tests/`). It now runs
+  `scripts/run-tests.mjs`, and has been tested on Node.js 20, 22, 24 and 26.
+- **Accessibility fixes in the demo:**
+  - the "show in context" toggles now meet the 24 px minimum target size;
+  - placeholder text now has a contrast of at least 4.5:1.
+- **New tools:**
+  - `scripts/a11y-check.mjs`: automated WCAG 2.2 A/AA subset in headless Chrome; light and dark;
+    1280 and 320 px;
+  - `scripts/engine/check.js`: cross-engine check, also runs under JavaScriptCore.
+
+  Both have been added to the release-evidence script.
+
 ## 0.1.0-rc.3 (unpublished)
 
-Fixes for findings of a second independent review (of rc.2).
+Fixes for findings of a second AI-assisted adversarial review (of rc.2).
 
 - **Integrity: shared objects.** Events stored references to the caller's arrays and objects, so
   changing them later altered the log. Combined with rc.2's rebuild-on-refusal path, this could
@@ -18,7 +42,7 @@ Fixes for findings of a second independent review (of rc.2).
 
 ## 0.1.0-rc.2 (unpublished)
 
-Fixes for findings of an independent pre-release review of rc.1. Each fix has a regression test
+Fixes for findings of an AI-assisted adversarial pre-release review of rc.1 (an AI reviewer working independently of the authors; not a human security review). Each fix has a regression test
 in `tests/regressions.test.js`, and most also have a benchmark case and a planted bug in the
 mutation test.
 

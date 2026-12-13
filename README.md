@@ -1,53 +1,208 @@
-# Open Agency — reference implementation
+# Open Agency: participant-controlled AI interpretation, a reference implementation
 
-**Status: release candidate 0.1.0-rc.3. Not published. Licence not yet decided (see [LICENSE-PENDING.md](LICENSE-PENDING.md)).**
+**A research reference implementation from Lux Foundation.**
+**Status: release candidate 0.1.0-rc.4. Not yet published. No licence has been granted yet (see
+[LICENSE-PENDING.md](LICENSE-PENDING.md)).**
 
-A small, dependency-free JavaScript library and browser demo showing how a system that makes
-AI interpretations about a person can keep that person in control. It does this by:
+Open Agency is a small JavaScript library and offline browser demo with no dependencies. It
+shows, in working and tested code, how a system that produces AI interpretations about a person
+can leave that person in control of them. The person can:
 
-- **linking every claim to evidence**: each claim must quote, exactly, the material it rests on;
-- **letting the person review**: accept, contest with a reason, or correct, with every earlier
-  version kept;
-- **being honest about uncertainty**: confidence must be stated, and contradicting evidence is
-  shown and caps confidence;
-- **sharing only with consent**: nothing is disclosed by default, and every consent is for one
-  recipient, one purpose and a limited scope, with an expiry date;
-- **respecting boundaries**: topics the person rules out cannot be interpreted or shared;
-- **making records portable and checkable**: the whole record exports to one JSON file and
-  re-imports anywhere, with every action re-validated;
-- **working offline**: no network access, no AI service, no third-party code.
+- see the evidence behind every interpretation;
+- contest or correct any interpretation;
+- decide what is shared, with whom, and for how long;
+- rule out topics that must not be inferred at all;
+- take the whole record elsewhere and have it verified there.
 
 Everything in this repository is **synthetic**. "P-0001" is not a real person. The included
-interpreter is a **rule-based simulator, not an AI model**, and every claim it makes is labelled
-that way.
+interpreter is a **rule-based simulator, not an AI model**, and every claim it produces is labelled
+`simulated`.
 
 ---
 
-## Quick start
+## The problem
 
-Requirements: [Node.js](https://nodejs.org/) 20 or later. Tested on Node.js 26.14 on macOS.
-There is nothing to install: the project has no dependencies.
+Systems increasingly produce *interpretations* of people: statements such as "prefers small
+groups", "is often late", "may be under financial stress". An AI model, an analyst or a scoring
+rule infers them from material the person provided or left behind. In most systems today these
+interpretations share a structural pattern:
+
+- **They are detached from their evidence.** The inference is stored without the material it
+  came from, so nobody can check whether it is supported.
+- **The person cannot answer back.** There is often no way to dispute or correct an
+  interpretation. When there is, a correction can be silently overwritten the next time the model
+  runs.
+- **Uncertainty disappears.** A guess drawn from one sentence looks the same as a well-supported
+  conclusion, and contradicting evidence is dropped.
+- **Sharing is decided elsewhere.** Interpretations flow to other parties under broad,
+  open-ended permissions, rather than consent for a specific recipient and purpose.
+- **Some inferences should never be made.** Health, religion or finances can be inferred
+  indirectly even when the person would refuse to disclose them directly.
+- **The record is locked to the institution.** The person cannot take their record, with its
+  history of reviews and corrections, to another provider, or check that it has not been altered.
+
+None of these problems needs new science to address. They are mostly questions of
+**architecture**: where the rules are enforced, what is recorded, and who holds the record. This
+repository makes one such architecture concrete enough to run, test, attack and reuse.
+
+## What this demonstrates
+
+| Principle | How it is built here | Guarantee |
+|---|---|---|
+| **Evidence before inference.** No claim exists without exact, checkable quotations from stored evidence | Citations are stored as character ranges plus a hash of the quoted text, and checked when proposed and again on import; every claim records what produced it | G1, G2 |
+| **The person is the final reviewer.** Only the participant can accept, contest or correct; earlier versions are never lost | Role-checked review events in an append-only log | G3, G6 |
+| **Corrections stick.** An interpreter cannot quietly re-propose a contested or corrected statement | A normalised index of disputed statements | G7 |
+| **Uncertainty is shown, not hidden.** Confidence must be stated, and contradicting evidence is attached and lowers it | Proposal validation rules | G8 |
+| **Boundaries on inference, not only on sharing.** Topics the person rules out are refused when an interpretation is proposed, and withheld from disclosure | Topic tags plus a word-list backstop | G9 |
+| **Consent is specific.** One recipient, one purpose, chosen claim statuses, an expiry date; revocable; nothing shared by default | Disclosure is computed from active consent only, covers reviewed claims only, and comes with a receipt | G4, G5 |
+| **One rulebook, everywhere.** Every live action, and every event in an imported record, passes the same policy gate | Event sourcing with a single reducer; refused attempts are recorded | G10, G11 |
+| **The record belongs to the person and can move.** A whole record exports to one JSON file and re-imports anywhere, with every action re-validated and tampering detected | SHA-256 hash chain; evidence text stored separately so it can be erased | G11, G12 |
+| **No dependence on any vendor.** It runs offline, with no AI service, no network and no third-party code | No dependencies; a strict Content-Security-Policy in the demo | checked by the offline tests |
+
+[docs/GUARANTEES.md](docs/GUARANTEES.md) states each guarantee precisely, together with the code
+that enforces it, how it is tested and where it stops.
+
+## Relationship to Lux Foundation
+
+Lux Foundation works toward **participant sovereignty, human agency, interoperable developmental
+infrastructure and institutional independence**. This repository is a public, general-purpose
+illustration of how those commitments can be expressed in software:
+
+- **Participant sovereignty.** The participant alone reviews interpretations, grants and revokes
+  consent, sets inference boundaries and erases evidence.
+- **Human agency.** Every interpretation can be contested or corrected. Those decisions are
+  preserved and cannot be silently reversed by the system.
+- **Interoperable infrastructure.** The record format, the model-adapter interface and the
+  benchmark are documented so that other systems can read, produce or be measured against them.
+- **Institutional independence.** A record can be verified and carried to another provider
+  without trusting, or contacting, the system that created it.
+
+This repository is **not** Lux Foundation's own methodology or platform, and it does not implement
+or describe any of Lux Foundation's internal work. It was written from scratch for this
+publication, using only synthetic examples and widely known techniques: event sourcing, hash
+chains and policy enforcement. It is meant to be useful on its own, to anyone.
+
+---
+
+## Try the offline demo
+
+The demo is a single HTML file. It needs no installation, server or internet connection:
 
 ```sh
-git clone <repository-url> open-agency-reference   # URL to be decided at publication
+node scripts/build-standalone.mjs    # writes dist/open-agency-demo.html (also included in releases)
+open dist/open-agency-demo.html       # or double-click it; any modern browser
+```
+
+The page's security policy blocks every network connection, so nothing you do leaves the page.
+"Sharing" is simulated inside it. A short walkthrough:
+
+1. **Evidence.** Read the four synthetic notes from P-0001. One of them mentions a health matter.
+2. **Run simulated interpreter.** Interpretations appear, each quoting its evidence, with a
+   confidence level and any contradicting evidence. The health sentence is *declined*, because the
+   default boundaries rule health out.
+3. **Review.** Accept one claim, contest another with a reason, and correct a third. The history
+   keeps every version. Run the interpreter again: the contested statement is not re-proposed.
+4. **Sharing.** Grant a consent to a simulated recipient for one purpose, preview exactly what
+   would be disclosed, then disclose. Revoke the consent: the demo tells you what that recipient
+   already received and cannot be recalled.
+5. **Export, then import.** Download your record, change one character of any evidence text or
+   claim in the file, and import it. The import is rejected and the page says why.
+
+Open `dist/open-agency-demo.html#selftest` to run the demo's built-in end-to-end check in your
+browser. To serve the unbundled demo locally instead, run `npm run demo` and open
+http://127.0.0.1:8737/demo/ (the server listens on this computer only).
+
+## Run the tests and evaluation
+
+Requirements: [Node.js](https://nodejs.org/) 20 or later. Nothing to install, since there are no
+dependencies.
+
+```sh
+git clone <repository-url> open-agency-reference   # URL to be set at publication
 cd open-agency-reference
 
-npm test                 # 61 tests: unit, adversarial, regression, interpreter, verification, offline checks
-npm run bench            # the Open Agency Benchmark against this implementation and a naive baseline
-npm run demo             # serves the demo at http://127.0.0.1:8737/demo/  (local only)
+npm test                          # 61 tests: unit, adversarial, regression, interpreter, verification, offline
+npm run bench                     # Open Agency Benchmark: this implementation and a naive baseline
+node scripts/model-check.mjs 5    # bounded exhaustive state exploration
+node scripts/mutation-test.mjs    # plants bugs and checks that the tests catch them
+node scripts/a11y-check.mjs       # automated accessibility audit of the demo (needs Chrome)
+node scripts/release-evidence.mjs ../evidence   # all of the above, with logs (macOS)
 ```
 
-To get the demo as a single file that opens directly from disk with no server:
+### Results for this release candidate
 
-```sh
-node scripts/build-standalone.mjs      # writes dist/open-agency-demo.html
-open dist/open-agency-demo.html         # or double-click it
-```
+| Evaluation | Result |
+|---|---|
+| Automated tests | 61/61 pass on Node.js 20, 22, 24 and 26 (macOS, arm64), with network access denied by the operating system |
+| [Open Agency Benchmark v0.1](bench/README.md), reference implementation | 69/69 core cases, each refused for the expected reason; fails 6/6 known-limitation cases, as documented |
+| Same benchmark, naive baseline (negative control) | 12/60 applicable core cases |
+| Bounded exhaustive state exploration, depth 6 (22 operations) | 63,363 distinct states, 292,644 transitions, 0 invariant violations |
+| Mutation testing (deliberately planted bugs) | 23/23 non-equivalent mutants detected |
+| Second JavaScript engine (JavaScriptCore, the engine in Safari) | Identical benchmark outcomes; 0 violations |
+| Demo self-test in headless Chrome | 12/12; the network log shows no request originating from the page |
+| Automated accessibility audit (WCAG 2.2 A/AA, checkable subset; light and dark; 1280 and 320 px) | 0 issues |
 
-Open `dist/open-agency-demo.html#selftest` to run the demo's built-in end-to-end check in the
-browser.
+[evaluation/EVALUATION_REPORT.md](evaluation/EVALUATION_REPORT.md) describes the method, the full
+results, the two AI-assisted review rounds and the threats to validity. **Read the next section
+before relying on any of these numbers.**
 
-### Command-line tool
+### What these results do and do not show
+
+- **Software verification, not human validation.** The results show that the code does what its
+  documentation says, under the conditions tested. They say nothing about whether participants
+  find these controls understandable or empowering. No study with people has been done.
+- **Bounded, not unrestricted, proof.** The state exploration checks every sequence of up to six
+  actions drawn from a fixed alphabet of 22 operations, plus seeded random walks (40 walks of 60
+  steps). That is strong evidence within those bounds, not a proof for all executions. Nothing has
+  been machine-proved.
+- **AI-assisted review, not independent human security review.** Two adversarial review rounds
+  were carried out by an AI reviewer working independently of the authors. They found and helped
+  fix real defects ([CHANGELOG.md](CHANGELOG.md)). No human security professional has reviewed
+  this code.
+- **Synthetic, author-written benchmark.** The same authors wrote the benchmark and the
+  implementation, so a perfect score shows consistency with the authors' intent, not independent
+  evidence of quality.
+
+## Limitations
+
+The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md), and it is worth reading. The most
+important points:
+
+- **Revoking consent or erasing evidence cannot reach data that has already left.** A recipient
+  keeps what it already received. The demo says so whenever it matters.
+- **Roles are not authenticated.** The library enforces *what* each role may do, not *who* is
+  acting. A real deployment needs authentication and process separation.
+- **The checks are textual, not semantic.** A real quotation can be used to support a claim it does
+  not entail. Paraphrases of a contested claim, and misspelled or paraphrased sensitive terms, get
+  past the checks (documented benchmark cases).
+- **Without a trusted head hash, history can be rewritten wholesale.** Signatures are future work.
+- **The demo stores its record unencrypted** in the browser's local storage.
+- **Not production-ready, not legally assessed, not evaluated with people.** No compliance with
+  any law or regulation is claimed.
+- **Tested platforms.** Testing covered macOS only: Node.js 20–26, headless Chrome and
+  JavaScriptCore. Linux, Windows, Firefox, Safari's user interface and assistive technologies have
+  not been tested ([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md),
+  [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)).
+
+## Opportunities for independent adoption
+
+Once a licence has been granted, the pieces are designed to be usable on their own:
+
+- **Measure your own system.** Write a small adapter (about 40 lines; see
+  [bench/README.md](bench/README.md)) and run the Open Agency Benchmark against your product or
+  research prototype. The naive baseline shows what a system with no protections scores.
+- **Reuse the record format.** [docs/RECORD_FORMAT.md](docs/RECORD_FORMAT.md) specifies a portable,
+  verifiable record of evidence, interpretations, reviews and consents that any language can
+  produce and check.
+- **Embed the policy gate.** The core (`src/`) has no dependencies and runs in browsers and Node.js.
+  It can sit between an existing model and its users.
+- **Connect a real model safely.** [docs/MODEL_ADAPTERS.md](docs/MODEL_ADAPTERS.md) sketches how to
+  put a local or hosted model behind the same rules, with consent required for any data sent to it.
+- **Extend the work.** Good contributions would be benchmark cases written by people outside the
+  project, non-English sensitive-topic handling, ports to other languages, and studies with
+  participants. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Command-line tool and library
 
 ```sh
 node bin/open-agency.mjs example record.json        # write a synthetic example record
@@ -56,13 +211,11 @@ node bin/open-agency.mjs verify  record.json        # re-validate every event; n
 node bin/open-agency.mjs verify  record.json --head <hash>   # also detect truncation
 ```
 
-### Library
-
 ```js
 import { Vault, runSimulatedInterpreter } from './src/index.js';
 
 const vault = Vault.create({ participantId: 'P-42 (synthetic)' });
-const e = vault.addEvidence({ content: 'I prefer morning sessions.', sourceLabel: 'note', synthetic: true });
+vault.addEvidence({ content: 'I prefer morning sessions.', sourceLabel: 'note', synthetic: true });
 
 const { proposed } = runSimulatedInterpreter(vault);           // labelled "simulated"
 vault.reviewClaim(proposed[0], { decision: 'correct', reason: 'Only on weekdays',
@@ -78,9 +231,7 @@ const json = vault.exportJson();                 // portable record
 const copy = Vault.importRecord(json);           // re-validates every event
 ```
 
----
-
-## What is done, and what is not
+## Completed work and proposed future work
 
 ### Completed in this release candidate
 
@@ -90,46 +241,37 @@ const copy = Vault.importRecord(json);           // re-validates every event
 | Hash-chained event log; export and import with full replay validation | Done |
 | Twelve documented guarantees ([docs/GUARANTEES.md](docs/GUARANTEES.md)) | Enforced by the policy gate and covered by tests, within the documented limitations |
 | Rule-based simulated interpreter with contradiction handling and boundary refusals | Done |
-| Accessible browser demo (keyboard operable, labelled forms, live status, light and dark themes, no network) | Done; not audited by assistive-technology users |
-| Single-file offline demo build with hash-pinned Content-Security-Policy | Done |
+| Browser demo: keyboard operable, labelled, live status messages, light and dark themes, no network | Done; passes an automated WCAG 2.2 A/AA subset; not tested with assistive-technology users |
+| Single-file offline demo with hash-pinned Content-Security-Policy | Done |
 | Command-line verifier | Done |
-| Open Agency Benchmark v0.1: 69 core cases plus 6 known-limitation cases, adapter interface, naive baseline | Done |
+| Open Agency Benchmark v0.1: 69 core and 6 known-limitation cases, adapter interface, naive baseline | Done |
 | Bounded exhaustive state exploration (depth 6) and seeded random walks | Done; 0 violations |
-| Mutation testing of the checks themselves | Done; 23/23 non-equivalent mutants detected |
-| Two rounds of independent pre-release review (rc.1, rc.2); all findings fixed or documented ([CHANGELOG.md](CHANGELOG.md)) | Done |
+| Mutation testing of the checks themselves | Done; 23/23 detected |
+| Compatibility: Node.js 20/22/24/26 and JavaScriptCore on macOS | Done |
+| Two AI-assisted adversarial review rounds; every finding fixed or documented | Done |
 
-### Not done: proposed future work
+### Proposed future work (not done)
 
-- Connecting a real AI model through an adapter, with consent for any data sent to it
-  ([design note](docs/MODEL_ADAPTERS.md))
-- Digital signatures, so a rewritten record can be detected without a trusted head hash
-- Storing claim statements outside the chain so they can be erased too
-- Authentication and role binding (for example, interpreters in a separate process)
-- Encryption at rest for the demo's browser storage
-- Semantic (not only textual) detection of re-assertion and of sensitive topics
-- A TLA+ or Alloy specification and mechanised proofs ([docs/VERIFICATION.md](docs/VERIFICATION.md))
-- Benchmark cases contributed by people outside this project; non-English cases
-- Testing on more Node.js versions, Windows and Linux, Firefox and Safari, and with
-  assistive-technology users
+- An independent human security review.
+- A study of whether participants understand and value these controls.
+- Connecting a real AI model through an adapter, with consent for any data sent to it.
+- Digital signatures, so that a rewritten record can be detected without a trusted head hash.
+- Storing claim statements outside the chain, so that they can be erased too.
+- Authentication and role binding, for example running interpreters in a separate process.
+- Encryption at rest for the demo's browser storage.
+- Semantic, not only textual, detection of re-assertion and of sensitive topics.
+- A TLA+ or Alloy specification and mechanised proofs.
+- Benchmark cases from outside the project, and non-English cases.
+- Testing on Linux, Windows, Firefox and Safari, and with assistive-technology users.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md): event sourcing, the policy gate, disclosure, the demo
-- [Guarantees](docs/GUARANTEES.md): what is enforced, where, and how it is checked
-- [Threat model](docs/THREAT_MODEL.md): actors, assumptions, mitigations, residual risks
-- [Limitations](docs/LIMITATIONS.md): **read this**. It includes why erasure and revocation cannot
-  reach data that has already been shared
-- [Verification](docs/VERIFICATION.md): bounded model checking and mutation testing
-- [Record format](docs/RECORD_FORMAT.md): the export format and import rules
-- [Benchmark](bench/README.md): how to evaluate another system
-- [Evaluation report](evaluation/EVALUATION_REPORT.md): results and how to reproduce them
-- [Changelog](CHANGELOG.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Important caveats
-
-This is a **reference implementation for study and reuse**, not a product. It has not been
-security-audited, has not been assessed against any law or regulation, and has not been
-evaluated with real participants. The benchmark was written by the same authors as the
-implementation, so its results are not independent evidence. See
-[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+- [Architecture](docs/ARCHITECTURE.md): event sourcing, the policy gate, disclosure and the demo.
+- [Guarantees](docs/GUARANTEES.md): what is enforced, where, and how it is checked.
+- [Threat model](docs/THREAT_MODEL.md): actors, assumptions, mitigations and residual risks.
+- [Limitations](docs/LIMITATIONS.md).
+- [Verification](docs/VERIFICATION.md): bounded model checking and mutation testing.
+- [Compatibility](docs/COMPATIBILITY.md) and [Accessibility](docs/ACCESSIBILITY.md).
+- [Record format](docs/RECORD_FORMAT.md) and [Model adapters](docs/MODEL_ADAPTERS.md).
+- [Benchmark](bench/README.md) and [Evaluation report](evaluation/EVALUATION_REPORT.md).
+- [Changelog](CHANGELOG.md), [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).

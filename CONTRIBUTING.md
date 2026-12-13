@@ -32,6 +32,7 @@ node bench/run.mjs                     # reference must pass every core case
 node scripts/model-check.mjs 5         # must report 0 violations
 node scripts/mutation-test.mjs         # all non-equivalent mutants must be detected
 node scripts/build-standalone.mjs      # demo bundle must build
+node scripts/a11y-check.mjs            # for demo changes: 0 accessibility issues (needs Chrome)
 ```
 
 ## Benchmark contributions
