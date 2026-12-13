@@ -1,0 +1,48 @@
+# Changelog
+
+## 0.1.0-rc.2 (unpublished)
+
+Fixes for findings of an independent pre-release review of rc.1. Each fix has a regression test
+in `tests/regressions.test.js`, and most also have a benchmark case and a planted bug in the
+mutation test.
+
+- **Security: prototype pollution.** Identifiers such as `__proto__` could reach `Object.prototype`
+  through the public API and through imported records. Identifiers now must match a strict
+  pattern, and all state lookups use own properties only.
+- **Robustness: uncoded import errors.** Malformed but correctly hashed events could raise raw
+  `TypeError`s. Every import failure now has a code. Unknown top-level fields are rejected.
+- **Denial of service: quadratic import.** The state was copied for every event, and every
+  proposal rescanned all disputed claims. Replay now runs in place, and disputed statements are
+  indexed. A 20,000-event record imports in about 1 s; import limits were lowered to 20,000
+  events and 20 MB.
+- **Consent expiry: timestamp comparison.** Timestamps of mixed precision compared incorrectly as
+  strings, which allowed disclosure shortly after expiry. Impossible dates (30 February) were
+  accepted. Timestamps are now canonical (`YYYY-MM-DDTHH:MM:SS.sssZ`) and validated as real
+  calendar dates.
+- **Integrity: unpaired surrogates.** Text containing them made different strings hash the same,
+  which allowed silent overwriting of evidence and false quote matches. Such text is now refused
+  everywhere.
+- **Re-assertion and boundary evasion.** Invisible characters (zero-width space, soft hyphen) and
+  styled letters (mathematical bold, full-width) bypassed G7 and G9. Text is now folded (NFKC,
+  invisible characters removed, lower-cased) before comparison. Look-alike letters from other
+  scripts remain a documented limitation (benchmark RH-10).
+- **Demo:**
+  - keyboard focus is restored after every action;
+  - the Import button has a visible focus ring;
+  - DOM ids derived from record ids are sanitised;
+  - inactive consents have a neutral style;
+  - the self-test's network check now requires an actual Content-Security-Policy violation report;
+  - the footer licence text has been corrected.
+- **CLI:** control and bidirectional-override characters in imported text are neutralised
+  before printing.
+- **Benchmark:**
+  - each refusal case records its expected reason, and adapters using this project's codes are
+    scored strictly on it;
+  - new core cases CP-10, RH-09, EI-14 and CV-15, and a new known-limitation case RH-10.
+- **Docs:** guarantees, threat model (new T13, T14), limitations, architecture, record format and
+  evaluation report updated. The documentation now states that citations of evidence erased
+  later in a record cannot be re-checked on import.
+
+## 0.1.0-rc.1 (unpublished, superseded)
+
+First release candidate.

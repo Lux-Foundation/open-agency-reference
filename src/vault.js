@@ -10,10 +10,11 @@ import { IntegrityError, PolicyError } from './errors.js';
 import { applyEvent, emptyState, hashEvent, RECORD_SCHEMA } from './policy.js';
 import { computeDisclosure } from './sharing.js';
 import { sha256Hex } from './sha256.js';
+import { isWellFormed, own, toCanonicalIso } from './util.js';
 
 export const EXPORT_FORMAT = 'open-agency-record';
 export const EXPORT_FORMAT_VERSION = 1;
-export const IMPORT_LIMITS = Object.freeze({ maxEvents: 100000, maxBytes: 50 * 1024 * 1024 });
+export const IMPORT_LIMITS = Object.freeze({ maxEvents: 20000, maxBytes: 20 * 1024 * 1024 });
 
 const systemClock = () => new Date().toISOString();
 
@@ -54,7 +55,13 @@ export class Vault {
   // ---------------------------------------------------------------- internals
 
   _now() {
-    let at = this.clock();
+    let at;
+    try {
+      at = toCanonicalIso(this.clock());
+    } catch {
+      at = undefined;
+    }
+    if (typeof at !== 'string') throw new PolicyError('INVALID_FIELD', 'clock returned an invalid time');
     if (this.state.lastAt && at < this.state.lastAt) at = this.state.lastAt; // never go backwards
     return at;
   }
@@ -79,11 +86,30 @@ export class Vault {
       body,
       prev: this.state.head,
     };
-    event.hash = hashEvent(event);
-    const next = applyEvent(this.state, event, { getBlob: (h) => this.blobs.get(h) });
-    this.state = next;
+    try {
+      event.hash = hashEvent(event);
+    } catch (err) {
+      throw new PolicyError('INVALID_FIELD', `action contains values that cannot be recorded (${err.message})`);
+    }
+    try {
+      // Applied in place for speed; on refusal the state is rebuilt from the log, so a refused
+      // action never leaves a trace in the derived state (model-check invariant I1).
+      applyEvent(this.state, event, { getBlob: (h) => this.blobs.get(h) }, { mutate: true });
+    } catch (err) {
+      this._rebuild();
+      throw err;
+    }
     this.events.push(event);
     return event;
+  }
+
+  /** Recompute the derived state by replaying the log. */
+  _rebuild() {
+    const eventuallyRedacted = new Set(this.events.filter((e) => e.type === 'evidence.redacted').map((e) => e.body.evidenceId));
+    const ctx = { getBlob: (h) => this.blobs.get(h), eventuallyRedacted };
+    let st = emptyState();
+    for (const e of this.events) st = applyEvent(st, e, ctx, { mutate: true });
+    this.state = st;
   }
 
   /** Append, and if a non-participant is refused, record the refusal in the log before rethrowing. */
@@ -115,6 +141,7 @@ export class Vault {
    */
   addEvidence(input, actor = { role: 'participant' }) {
     if (typeof input.content !== 'string') throw new PolicyError('INVALID_FIELD', 'content must be a string');
+    if (!isWellFormed(input.content)) throw new PolicyError('INVALID_FIELD', 'content contains an unpaired surrogate character');
     const hash = sha256Hex(input.content);
     const hadBlob = this.blobs.has(hash);
     this.blobs.set(hash, input.content);
@@ -126,7 +153,7 @@ export class Vault {
         contentHash: hash,
         length: input.content.length,
         source: { label: input.sourceLabel, synthetic: input.synthetic },
-        capturedAt: input.capturedAt ?? this._now(),
+        capturedAt: input.capturedAt === undefined ? this._now() : toCanonicalIso(input.capturedAt),
       });
     } catch (err) {
       if (!hadBlob) this.blobs.delete(hash);
@@ -141,7 +168,7 @@ export class Vault {
    * @returns {{evidenceId: string, priorDisclosures: object[]}}
    */
   redactEvidence(evidenceId, reason = '', actor = { role: 'participant' }) {
-    const ev = this.state.evidence[evidenceId];
+    const ev = own(this.state.evidence, evidenceId);
     this._append(actor, 'evidence.redacted', { evidenceId, reason });
     if (ev && !this._blobInUse(ev.contentHash)) this.blobs.delete(ev.contentHash);
     const priorDisclosures = this.state.disclosures.filter((d) =>
@@ -162,6 +189,7 @@ export class Vault {
   proposeClaim(actor, claim) {
     const toRecord = (c) => {
       if (!c || typeof c.quote !== 'string') throw new PolicyError('CITATION_QUOTE_MISSING', 'every citation must include its quoted text');
+      if (!isWellFormed(c.quote)) throw new PolicyError('CITATION_QUOTE_MISMATCH', 'quoted text contains an unpaired surrogate character');
       return { evidenceId: c.evidenceId, start: c.start, end: c.end, quoteHash: sha256Hex(c.quote) };
     };
     const claimId = this._nextId('C');
@@ -231,7 +259,7 @@ export class Vault {
           claimIds: consent.claimIds ?? null,
           includeEvidence: consent.includeEvidence ?? false,
         },
-        expiresAt: consent.expiresAt,
+        expiresAt: toCanonicalIso(consent.expiresAt),
       },
       'consent.grant',
     );
@@ -297,7 +325,7 @@ export class Vault {
 
   /** Evidence text, or null if erased. */
   evidenceText(evidenceId) {
-    const ev = this.state.evidence[evidenceId];
+    const ev = own(this.state.evidence, evidenceId);
     if (!ev || ev.redacted) return null;
     return this.blobs.get(ev.contentHash) ?? null;
   }
@@ -309,7 +337,7 @@ export class Vault {
 
   /** A claim with quotes resolved and an evidence-support summary. */
   claim(claimId) {
-    const c = this.state.claims[claimId];
+    const c = own(this.state.claims, claimId);
     if (!c) return null;
     const out = structuredClone(c);
     out.versions = out.versions.map((v) => ({ ...v, citations: v.citations.map((x) => this._resolveCitation(x)) }));
@@ -374,6 +402,8 @@ export class Vault {
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new IntegrityError('MALFORMED', 'record must be a JSON object');
     if (data.format !== EXPORT_FORMAT) throw new IntegrityError('MALFORMED', 'not an open-agency record');
+    const KEYS = ['format', 'formatVersion', 'participantId', 'exportedAt', 'head', 'eventCount', 'events', 'blobs'];
+    for (const k of Object.keys(data)) if (!KEYS.includes(k)) throw new IntegrityError('MALFORMED', `unexpected top-level field "${k}"`);
     if (data.formatVersion !== EXPORT_FORMAT_VERSION) throw new IntegrityError('UNSUPPORTED_VERSION', `format version ${data.formatVersion} is not supported`);
     if (!Array.isArray(data.events) || data.events.length === 0) throw new IntegrityError('MALFORMED', 'record has no events');
     if (data.events.length > IMPORT_LIMITS.maxEvents) throw new IntegrityError('TOO_LARGE', 'record has too many events');
@@ -415,6 +445,7 @@ export class Vault {
     const blobs = new Map();
     for (const [hash, content] of Object.entries(data.blobs)) {
       if (typeof content !== 'string') throw new IntegrityError('MALFORMED', 'evidence content must be text');
+      if (!isWellFormed(content)) throw new IntegrityError('MALFORMED', 'evidence content contains an unpaired surrogate character');
       if (sha256Hex(content) !== hash) throw new IntegrityError('EVIDENCE_TAMPERED', `evidence content does not match hash ${hash.slice(0, 12)}…`);
       const owners = referenced.get(hash);
       if (!owners) throw new IntegrityError('UNREFERENCED_CONTENT', 'record contains content not referenced by any evidence');
@@ -429,7 +460,7 @@ export class Vault {
     const ctx = { getBlob: (h) => blobs.get(h), eventuallyRedacted };
     for (const e of data.events) {
       try {
-        v.state = applyEvent(v.state, e, ctx);
+        v.state = applyEvent(v.state, e, ctx, { mutate: true });
       } catch (err) {
         if (err instanceof PolicyError) {
           throw new IntegrityError('REPLAY_REJECTED', `event ${e.seq} (${e.type}) violates policy: ${err.message}`, {
@@ -437,7 +468,8 @@ export class Vault {
             policyCode: err.code,
           });
         }
-        throw err;
+        // Anything else means the event had a shape the validators did not anticipate.
+        throw new IntegrityError('REPLAY_REJECTED', `event ${e.seq} is malformed (${err && err.message})`, { seq: e.seq, policyCode: 'MALFORMED' });
       }
       v.events.push(structuredClone(e));
     }

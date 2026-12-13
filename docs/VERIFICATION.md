@@ -48,12 +48,12 @@ suite runs 40 walks of 60 steps each; seeds are fixed, so results are reproducib
 
 ## 2. Mutation testing (`scripts/mutation-test.mjs`)
 
-A check that never fails proves nothing. To show that the checks are not vacuous, 16 deliberate
+A check that never fails proves nothing. To show that the checks are not vacuous, 22 deliberate
 bugs ("mutants") are injected one at a time into a temporary copy of the code, for example
 "revocation ignored", "correction overwrites history" or "quotes not checked". For each mutant
 the test suite, the benchmark and the model checker (depth 4) are run.
 
-Result: **all 15 non-equivalent mutants are detected**. One mutant is *equivalent*: it removes
+Result: **all 21 non-equivalent mutants are detected**. One mutant is *equivalent*: it removes
 a check that is redundant with another check (defence in depth), so no observable behaviour
 changes and it is expected to survive. Per-mutant results, including which of the three checks
 caught each one, are in `evaluation/mutation-results.json`. Several mutants are caught only by

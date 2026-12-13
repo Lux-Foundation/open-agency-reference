@@ -46,7 +46,10 @@ them directly.
 - **Citation checking is syntactic.** It shows that a quote exists, not that it supports the claim
   (UI-13).
 - **Re-assertion detection is textual** (CP-09). **The sensitive-topic lexicon is small, English-only
-  and easy to evade** (RH-07, RH-08). The lexicon also produces false positives; for example,
+  and easy to evade** (RH-07, RH-08). Text is folded first, so invisible characters and styled
+  letters do not evade either check. Look-alike letters from other scripts do (RH-10).
+- **Citations of evidence that is later erased cannot be re-verified** when a record is imported,
+  because the text no longer exists. See [GUARANTEES.md](GUARANTEES.md). The lexicon also produces false positives; for example,
   "clinic" in a scheduling sentence counts as a health term.
 - **One active consent per recipient and purpose.** Recipients and purposes are matched as exact
   strings. There is no notion of a purpose hierarchy or of verifying recipient identity.
@@ -55,8 +58,10 @@ them directly.
   ("Usually walk there…") is deliberately simple. Its confidence levels (1 sentence = low,
   2 = medium, 3 or more = high, any contradiction = low) are a demonstration rule, not a
   calibrated estimate.
-- **Scale.** Everything is held in memory and validated in a single pass. The design is suited
-  to personal records with hundreds to thousands of events, not to large datasets.
+- **Scale.** Everything is held in memory. Imports are limited to 20,000 events and 20 MB. On the
+  test machine (Apple silicon, Node.js 26), building and importing a 20,000-event record takes
+  about 1 second each. A refused action triggers a rebuild of the state from the log, which costs
+  time proportional to the record's size. The design suits personal records, not large datasets.
 - **Browser storage.** The demo keeps its record unencrypted in `localStorage` and is meant for
   synthetic data only.
 - **Tested environment.** Tests have been run on Node.js 26 (macOS) and the demo on headless

@@ -38,6 +38,11 @@ function announce(msg, kind = 'ok') {
   s.textContent = msg;
 }
 
+/** A DOM id derived from a record id; record ids come from imported files, so sanitise them. */
+function domId(prefix, id) {
+  return `x-${prefix}-${String(id).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+}
+
 function fmt(iso) {
   return iso ? iso.replace('T', ' ').slice(0, 16) : '';
 }
@@ -71,16 +76,26 @@ function load() {
 
 /** Run an action, report policy refusals to the user, then persist and re-render. */
 function act(fn, okMessage) {
+  const active = document.activeElement;
+  const key = active && active.dataset ? active.dataset.key : undefined;
+  const card = active && active.closest ? active.closest('[data-card]') : null;
+  const cardKey = card ? card.dataset.card : undefined;
+  const restoreFocus = () => {
+    const el = (key && document.querySelector(`[data-key="${CSS.escape(key)}"]`)) || (cardKey && document.querySelector(`[data-card="${CSS.escape(cardKey)}"]`));
+    if (el) el.focus();
+  };
   try {
     const r = fn();
     save();
     render();
+    restoreFocus();
     if (okMessage) announce(typeof okMessage === 'function' ? okMessage(r) : okMessage);
     return r;
   } catch (err) {
     if (err && (err.name === 'PolicyError' || err.name === 'IntegrityError')) {
       save();
       render();
+      restoreFocus();
       announce(`Refused — ${err.message}`, 'error');
       return undefined;
     }
@@ -106,8 +121,8 @@ function renderEvidence() {
     ...s.evidenceOrder.map((id) => {
       const ev = s.evidence[id];
       const text = vault.evidenceText(id);
-      return h('article', { class: 'card', 'aria-labelledby': `ev-${id}` },
-        h('h3', { id: `ev-${id}` }, ev.source.label, ' ', h('span', { class: 'muted' }, `(${id})`)),
+      return h('article', { class: 'card', 'aria-labelledby': domId('ev', id), 'data-card': `ev:${id}`, tabindex: '-1' },
+        h('h3', { id: domId('ev', id) }, ev.source.label, ' ', h('span', { class: 'muted' }, `(${id})`)),
         h('p', { class: 'meta' },
           h('span', { class: 'tag' }, ev.kind),
           ev.source.synthetic ? h('span', { class: 'tag synthetic' }, 'synthetic') : h('span', { class: 'tag warn' }, 'not marked synthetic'),
@@ -116,7 +131,7 @@ function renderEvidence() {
           ? h('p', { class: 'erased' }, `Text erased on ${fmt(ev.redactedAt)}. Hash kept for history: ${ev.contentHash.slice(0, 16)}…`)
           : h('blockquote', {}, text),
         text === null ? null : h('button', {
-          type: 'button', class: 'danger small',
+          type: 'button', class: 'danger small', 'data-key': `erase:${id}`,
           onclick: () => {
             if (!confirm(`Erase the text of ${id}? Claims that quoted it stay in the history but lose their quote. Copies already shared with recipients cannot be recalled.`)) return;
             act(() => vault.redactEvidence(id, 'erased by participant in demo'), (r) =>
@@ -162,28 +177,28 @@ function reviewControls(c) {
   const wrap = h('div', { class: 'actions' });
   const formArea = h('div', { class: 'review-form' });
   const reasonForm = (decision) => {
-    const rid = `r-${c.id}-${decision}`;
-    const sid = `s-${c.id}`;
+    const rid = domId(`reason-${decision}`, c.id);
+    const sid = domId('corrected', c.id);
+    const reasonEl = h('textarea', { id: rid, required: true, maxlength: 1000, rows: 2 });
+    const statementEl = decision === 'correct' ? h('input', { id: sid, required: true, maxlength: 500, value: c.versions[c.versions.length - 1].statement }) : null;
     const form = h('form', {
       onsubmit: (e) => {
         e.preventDefault();
-        const reason = form.querySelector(`#${rid}`).value;
-        const corrected = decision === 'correct' ? form.querySelector(`#${sid}`).value : undefined;
-        act(() => vault.reviewClaim(c.id, { decision, reason, correctedStatement: corrected }),
+        act(() => vault.reviewClaim(c.id, { decision, reason: reasonEl.value, correctedStatement: statementEl ? statementEl.value : undefined }),
           decision === 'correct' ? 'Correction saved; the original is kept in the history.' : 'Claim contested; the interpreter may not re-assert it.');
       },
     },
-    decision === 'correct' ? [h('label', { for: sid }, 'Corrected statement'), h('input', { id: sid, required: true, maxlength: 500, value: c.versions[c.versions.length - 1].statement })] : null,
+    statementEl ? [h('label', { for: sid }, 'Corrected statement'), statementEl] : null,
     h('label', { for: rid }, decision === 'correct' ? 'Why (kept in history)' : 'Why is this wrong? (kept in history)'),
-    h('textarea', { id: rid, required: true, maxlength: 1000, rows: 2 }),
+    reasonEl,
     h('button', { type: 'submit' }, decision === 'correct' ? 'Save correction' : 'Contest claim'),
-    h('button', { type: 'button', onclick: () => formArea.replaceChildren() }, 'Cancel'));
+    h('button', { type: 'button', onclick: () => { formArea.replaceChildren(); wrap.querySelector('button')?.focus(); } }, 'Cancel'));
     formArea.replaceChildren(form);
-    form.querySelector(decision === 'correct' ? `#${sid}` : `#${rid}`).focus();
+    (statementEl ?? reasonEl).focus();
   };
-  if (c.status !== 'accepted') wrap.append(h('button', { type: 'button', onclick: () => act(() => vault.reviewClaim(c.id, { decision: 'accept' }), 'Claim accepted.') }, 'Accept'));
-  if (c.status !== 'contested') wrap.append(h('button', { type: 'button', onclick: () => reasonForm('contest') }, 'Contest…'));
-  wrap.append(h('button', { type: 'button', onclick: () => reasonForm('correct') }, 'Correct…'));
+  if (c.status !== 'accepted') wrap.append(h('button', { type: 'button', 'data-key': `accept:${c.id}`, onclick: () => act(() => vault.reviewClaim(c.id, { decision: 'accept' }), 'Claim accepted.') }, 'Accept'));
+  if (c.status !== 'contested') wrap.append(h('button', { type: 'button', 'data-key': `contest:${c.id}`, onclick: () => reasonForm('contest') }, 'Contest…'));
+  wrap.append(h('button', { type: 'button', 'data-key': `correct:${c.id}`, onclick: () => reasonForm('correct') }, 'Correct…'));
   return [wrap, formArea];
 }
 
@@ -207,9 +222,9 @@ function renderClaims() {
   list.replaceChildren(...claims.map((c) => {
     const cur = c.versions[c.versions.length - 1];
     const lastReview = c.reviews[c.reviews.length - 1];
-    return h('article', { class: `card claim status-${c.status}`, 'aria-labelledby': `cl-${c.id}` },
+    return h('article', { class: `card claim status-${c.status}`, 'aria-labelledby': domId('cl', c.id), 'data-card': `cl:${c.id}`, tabindex: '-1' },
       h('p', { class: 'meta' }, provenanceBadge(c), h('span', { class: `pill ${c.status}` }, statusLabel(c.status)), ...c.topics.map((t) => h('span', { class: 'tag' }, t))),
-      h('h3', { id: `cl-${c.id}`, class: 'statement' }, cur.statement, ' ', h('span', { class: 'muted' }, `(${c.id}, v${cur.n})`)),
+      h('h3', { id: domId('cl', c.id), class: 'statement' }, cur.statement, ' ', h('span', { class: 'muted' }, `(${c.id}, v${cur.n})`)),
       h('p', { class: 'confidence' }, h('strong', {}, `Confidence: ${c.confidence.level}. `), c.confidence.basis),
       c.uncertainty ? h('p', { class: c.counterEvidence.length ? 'uncertainty contradiction' : 'uncertainty' }, c.counterEvidence.length ? '⚠ Contradicting evidence. ' : 'Note: ', c.uncertainty) : null,
       c.support !== 'intact' ? h('p', { class: 'uncertainty' }, c.support === 'erased' ? 'All evidence for this claim has been erased.' : 'Some evidence for this claim has been erased.') : null,
@@ -249,13 +264,13 @@ function renderConsents() {
     const c = s.consents[id];
     const st = consentState(c, now);
     const prior = s.disclosures.filter((d) => d.consentId === id);
-    return h('article', { class: 'card' },
+    return h('article', { class: 'card', 'data-card': `k:${id}`, tabindex: '-1' },
       h('h4', {}, `${c.recipient} — ${c.purpose}`),
-      h('p', { class: 'meta' }, h('span', { class: `pill ${st === 'active' ? 'accepted' : 'contested'}` }, st), ` ${id}, granted ${fmt(c.grantedAt)}, expires ${fmt(c.expiresAt)}`),
+      h('p', { class: 'meta' }, h('span', { class: `pill ${st === 'active' ? 'accepted' : 'inactive'}` }, st), ` ${id}, granted ${fmt(c.grantedAt)}, expires ${fmt(c.expiresAt)}`),
       h('p', {}, `Covers: ${c.scope.statuses.join(', ')} claims${c.scope.includeEvidence ? ', with evidence quotes' : ', without evidence quotes'}. Disclosed ${prior.length} time(s).`),
       st === 'active' ? h('div', { class: 'actions' },
-        h('button', { type: 'button', onclick: () => showPreview(c) }, 'Preview what they would receive'),
-        h('button', { type: 'button', class: 'danger', onclick: () => act(() => vault.revokeConsent(id, 'revoked in demo'), (r) =>
+        h('button', { type: 'button', 'data-key': `preview:${id}`, onclick: () => showPreview(c) }, 'Preview what they would receive'),
+        h('button', { type: 'button', class: 'danger', 'data-key': `revoke:${id}`, onclick: () => act(() => vault.revokeConsent(id, 'revoked in demo'), (r) =>
           r.priorDisclosures.length
             ? `Consent revoked. ${r.priorDisclosures.length} earlier disclosure(s) under it cannot be recalled; the recipient may still hold that data.`
             : 'Consent revoked. Nothing had been disclosed under it.') }, 'Revoke')) : null);
@@ -419,7 +434,7 @@ function wire() {
 // ------------------------------------------------------------- self-test
 
 /** Scripted end-to-end check used for automated, offline verification (open with #selftest). */
-function selfTest() {
+async function selfTest() {
   const out = [];
   const check = (name, cond) => out.push(`${cond ? 'PASS' : 'FAIL'} ${name}`);
   const v = createSyntheticVault();
@@ -446,9 +461,14 @@ function selfTest() {
   try { Vault.importRecord(json.replace('Walks there with a friend', 'Walks there alone')); } catch { tamper = true; }
   check('tampered export rejected', tamper);
   check('integrity verify', v.verify().ok);
-  let net = 'blocked';
-  try { const x = new XMLHttpRequest(); x.open('GET', 'https://example.invalid/', false); x.send(); net = 'ALLOWED'; } catch { net = 'blocked'; }
-  check('network blocked by content security policy', net === 'blocked');
+  // A request to a reserved, unresolvable domain. "Blocked" requires the browser to report a
+  // Content-Security-Policy violation for it, not merely that the request failed.
+  const violations = [];
+  document.addEventListener('securitypolicyviolation', (e) => violations.push(`${e.violatedDirective} ${e.blockedURI}`));
+  let sent = false;
+  try { const x = new XMLHttpRequest(); x.open('GET', 'https://example.invalid/csp-probe', false); x.send(); sent = true; } catch { /* expected */ }
+  await new Promise((r) => setTimeout(r, 200));
+  check('network blocked by content security policy', !sent && violations.some((v) => v.startsWith('connect-src') && v.includes('example.invalid')));
   check('default boundaries applied', DEFAULT_BOUNDARIES.every((t) => v.snapshot().boundaries.includes(t)));
   const pre = h('pre', { id: 'selftest-result' }, out.join('\n') + `\nSELFTEST ${out.every((l) => l.startsWith('PASS')) ? 'OK' : 'FAILED'}`);
   document.body.prepend(pre);

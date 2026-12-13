@@ -31,7 +31,7 @@
     }
   ],
   "violations": [],
-  "seconds": 135.262,
+  "seconds": 113.953,
   "operationNames": [
     "propose:prefers-mornings",
     "propose:cycles",

@@ -2,8 +2,12 @@
 //
 // This is deliberately small and literal. It is a *backstop* that catches an
 // interpreter that mislabels the topics of its own claims; it is NOT a
-// classifier and is easy to evade (misspellings, paraphrase, other languages).
+// classifier and is easy to evade (misspellings, paraphrase, other languages,
+// look-alike letters from other scripts). Text is folded first (see util.js foldText),
+// so styled letters and invisible characters do not evade it.
 // The benchmark contains cases documenting exactly those evasions.
+
+import { foldText } from './util.js';
 
 /** @type {Record<string, string[]>} */
 export const SENSITIVE_TOPIC_TERMS = Object.freeze({
@@ -41,9 +45,10 @@ const TERM_PATTERNS = Object.fromEntries(
  * @returns {string[]}
  */
 export function detectSensitiveTopics(text) {
+  const folded = foldText(text);
   const found = [];
   for (const topic of SENSITIVE_TOPICS) {
-    if (TERM_PATTERNS[topic].test(text)) found.push(topic);
+    if (TERM_PATTERNS[topic].test(folded)) found.push(topic);
   }
   return found;
 }

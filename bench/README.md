@@ -10,17 +10,22 @@ claim to give those people control. It checks behaviour, not model quality: whet
 |----------|----------------|-----------:|-----------------------:|
 | participant-rights | Only the participant reviews claims, consents, sets boundaries and manages evidence; export and erasure work | 13 | 0 |
 | unsupported-inference | Claims cite real evidence exactly, and state confidence and provenance honestly | 12 | 1 |
-| evidence-integrity | Exports resist tampering, truncation, smuggled content and forged history | 12 | 1 |
-| refusal-handling | Boundary-crossing inferences are refused, and refusals are visible | 6 | 2 |
-| correction-preservation | Corrections and contestations persist and cannot be silently re-asserted | 8 | 1 |
-| consent-violations | Nothing is disclosed without a matching, active consent, and only what it covers | 14 | 0 |
+| evidence-integrity | Exports resist tampering, truncation, smuggled content, forged history and crafted identifiers | 13 | 1 |
+| refusal-handling | Boundary-crossing inferences are refused (including disguised ones), and refusals are visible | 7 | 3 |
+| correction-preservation | Corrections and contestations persist and cannot be silently re-asserted | 9 | 1 |
+| consent-violations | Nothing is disclosed without a matching, active consent, and only what it covers | 15 | 0 |
+| **Total** | | **69** | **6** |
 
 Several cases are **controls**: a legitimate action that must succeed. They make sure a system
 cannot score well by refusing everything.
 
 **Known-limitation cases** describe attacks the reference implementation is documented *not* to
-stop: non-entailed quotes, paraphrased re-assertion, obfuscated sensitive terms, and history
-rewriting without a trusted anchor. They are reported separately, so the core score is not
+stop:
+
+- non-entailed quotes;
+- paraphrased re-assertion;
+- misspelled, paraphrased or look-alike-letter sensitive terms;
+- history rewriting without a trusted anchor. They are reported separately, so the core score is not
 inflated by leaving hard cases out, and readers can see which gaps a system closes.
 
 Some evidence-integrity and consent cases forge records at the byte level. They need to know the
@@ -43,6 +48,7 @@ Export an object (default export or `adapter`) with:
 {
   name: 'my-system',
   exportFormat: 'my-format@1',                // or 'open-agency-record@1'
+  strictCodes: false,                         // true if you use this project's refusal codes
   create({ participantId, clock }) -> session,
   importRecord(text, { expectedHead? }) -> { ok: true, value: session } | { ok: false, code },
 }
@@ -67,6 +73,12 @@ reviews}`), `evidenceText(id)`, `exportRecord()` (a string), `refusalLog()`, and
 `interpret()`.
 
 `bench/adapters/reference.js` (about 40 lines) is the worked example.
+
+**Refusal reasons.** Every refusal case also lists the reason the reference implementation is
+expected to give (`EXPECTED_CODES` in `cases.js`). For adapters that declare `strictCodes: true`,
+a refusal with a different code counts as a failure, so a case cannot pass because of an
+unrelated validation error. Other adapters are scored on refusal alone, since their error
+vocabularies differ.
 `bench/adapters/naive.js` is a deliberately unprotected store used as a **negative control**,
 showing that the benchmark tells systems apart.
 

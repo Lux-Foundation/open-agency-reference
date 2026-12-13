@@ -10,6 +10,7 @@ import { PolicyError } from './errors.js';
 import { computeDisclosure, receiptsMatch, SHAREABLE_STATUSES } from './sharing.js';
 import { sha256Hex } from './sha256.js';
 import { detectSensitiveTopics, isTopicId } from './topics.js';
+import { foldText, ID_RE, isCanonicalIso, isWellFormed, own } from './util.js';
 
 export const RECORD_SCHEMA = 'open-agency/record@1';
 export const ROLES = Object.freeze(['participant', 'interpreter', 'recipient']);
@@ -28,7 +29,6 @@ export const LIMITS = Object.freeze({
   boundaries: 40,
 });
 
-const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 
 /** A fresh, empty derived state. */
 export function emptyState() {
@@ -48,14 +48,14 @@ export function emptyState() {
     boundaries: [],
     disclosures: [],
     refusals: [],
+    // Derived index: "k:" + normalised statement -> number of claims currently disputing it.
+    disputed: {},
   };
 }
 
-/** Lowercase, strip punctuation, collapse whitespace: used to detect re-assertion. */
+/** Fold (NFKC, drop invisible characters, lowercase), strip punctuation, collapse whitespace: used to detect re-assertion. */
 export function normalizeStatement(s) {
-  return s
-    .toLowerCase()
-    .normalize('NFKC')
+  return foldText(s)
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -69,11 +69,16 @@ function requireString(v, name, max, { allowEmpty = false } = {}) {
   if (typeof v !== 'string') fail('INVALID_FIELD', `${name} must be a string`);
   if (!allowEmpty && v.trim() === '') fail('INVALID_FIELD', `${name} must not be empty`);
   if (v.length > max) fail('INVALID_FIELD', `${name} exceeds ${max} characters`);
+  if (!isWellFormed(v)) fail('INVALID_FIELD', `${name} contains an unpaired surrogate character`);
+}
+
+function requireId(v, name) {
+  if (typeof v !== 'string' || !ID_RE.test(v)) fail('INVALID_ID', `${name} must be an identifier (letters, digits, . _ : -; max 64)`);
 }
 
 function requireIso(v, name) {
-  if (typeof v !== 'string' || !ISO_RE.test(v) || Number.isNaN(Date.parse(v))) {
-    fail('INVALID_FIELD', `${name} must be an ISO-8601 UTC timestamp`);
+  if (!isCanonicalIso(v)) {
+    fail('INVALID_FIELD', `${name} must be a timestamp of the form YYYY-MM-DDTHH:MM:SS.sssZ`);
   }
 }
 
@@ -101,7 +106,8 @@ function checkCitations(state, citations, ctx, name) {
   if (citations.length > LIMITS.citations) fail('INVALID_FIELD', `${name} has too many entries`);
   for (const c of citations) {
     requireKeys(c, ['evidenceId', 'start', 'end', 'quoteHash'], `${name} entry`);
-    const ev = state.evidence[c.evidenceId];
+    requireId(c.evidenceId, 'citation evidenceId');
+    const ev = own(state.evidence, c.evidenceId);
     if (!ev) fail('CITATION_UNKNOWN_EVIDENCE', `cited evidence ${c.evidenceId} does not exist`);
     if (ev.redacted) fail('CITATION_REDACTED_EVIDENCE', `cited evidence ${c.evidenceId} has been redacted`);
     if (!Number.isInteger(c.start) || !Number.isInteger(c.end) || c.start < 0 || c.end <= c.start) {
@@ -132,18 +138,20 @@ function checkBoundaries(state, statement, topics) {
   }
 }
 
-/** Normalised statements that the interpreter may not re-assert: contested claims and superseded originals. */
-function disputedStatements(state) {
-  const out = new Set();
-  for (const id of state.claimOrder) {
-    const c = state.claims[id];
-    if (c.status === 'contested') {
-      for (const v of c.versions) out.add(normalizeStatement(v.statement));
-    } else if (c.status === 'corrected') {
-      for (const v of c.versions.slice(0, -1)) out.add(normalizeStatement(v.statement));
-    }
+/** Normalised statements a claim currently disputes: all versions if contested, superseded versions if corrected. */
+function disputedBy(c) {
+  if (c.status === 'contested') return c.versions.map((v) => normalizeStatement(v.statement));
+  if (c.status === 'corrected') return c.versions.slice(0, -1).map((v) => normalizeStatement(v.statement));
+  return [];
+}
+
+function indexDisputes(s, c, delta) {
+  for (const key of disputedBy(c)) {
+    const k = 'k:' + key;
+    const n = (own(s.disputed, k) ?? 0) + delta;
+    if (n > 0) s.disputed[k] = n;
+    else delete s.disputed[k];
   }
-  return out;
 }
 
 function checkEnvelope(state, event) {
@@ -171,11 +179,20 @@ export function hashEvent(event) {
  * @param {object} event
  * @param {{getBlob: (h: string) => string | undefined, eventuallyRedacted?: Set<string>}} ctx
  */
-export function applyEvent(state, event, ctx) {
+export function applyEvent(state, event, ctx, opts = {}) {
   checkEnvelope(state, event);
-  if (hashEvent(event) !== event.hash) fail('CHAIN_BROKEN', `event ${event.seq} hash does not match its contents`);
+  let h;
+  try {
+    h = hashEvent(event);
+  } catch {
+    fail('INVALID_FIELD', 'event contains values that cannot be hashed');
+  }
+  if (h !== event.hash) fail('CHAIN_BROKEN', `event ${event.seq} hash does not match its contents`);
 
-  const s = structuredClone(state);
+  // Live actions work on a copy so a refused event leaves the state untouched. Import replay
+  // passes {mutate: true}: a failure there discards the whole import, and copying the state
+  // for every event would make import time quadratic.
+  const s = opts.mutate ? state : structuredClone(state);
   const b = event.body;
   const at = event.at;
 
@@ -200,8 +217,8 @@ export function applyEvent(state, event, ctx) {
     case 'evidence.added': {
       requireRole(event, 'participant');
       requireKeys(b, ['evidenceId', 'kind', 'contentHash', 'length', 'source', 'capturedAt'], 'body');
-      requireString(b.evidenceId, 'evidenceId', LIMITS.label);
-      if (s.evidence[b.evidenceId]) fail('DUPLICATE_ID', `evidence ${b.evidenceId} already exists`);
+      requireId(b.evidenceId, 'evidenceId');
+      if (own(s.evidence, b.evidenceId)) fail('DUPLICATE_ID', `evidence ${b.evidenceId} already exists`);
       if (!EVIDENCE_KINDS.includes(b.kind)) fail('INVALID_FIELD', `unknown evidence kind "${b.kind}"`);
       if (typeof b.contentHash !== 'string' || !/^[0-9a-f]{64}$/.test(b.contentHash)) fail('INVALID_FIELD', 'contentHash must be SHA-256 hex');
       if (!Number.isInteger(b.length) || b.length < 1 || b.length > LIMITS.content) fail('INVALID_FIELD', 'evidence length is out of range');
@@ -214,6 +231,8 @@ export function applyEvent(state, event, ctx) {
         if (!(ctx.eventuallyRedacted && ctx.eventuallyRedacted.has(b.evidenceId))) {
           fail('BLOB_MISSING', `content for evidence ${b.evidenceId} is missing`);
         }
+      } else if (!isWellFormed(content)) {
+        fail('INVALID_FIELD', `evidence ${b.evidenceId} contains an unpaired surrogate character`);
       } else if (content.length !== b.length) {
         fail('EVIDENCE_TAMPERED', `evidence ${b.evidenceId} content length does not match`);
       }
@@ -235,7 +254,8 @@ export function applyEvent(state, event, ctx) {
     case 'evidence.redacted': {
       requireRole(event, 'participant');
       requireKeys(b, ['evidenceId', 'reason'], 'body');
-      const ev = s.evidence[b.evidenceId];
+      requireId(b.evidenceId, 'evidenceId');
+      const ev = own(s.evidence, b.evidenceId);
       if (!ev) fail('NOT_FOUND', `evidence ${b.evidenceId} does not exist`);
       if (ev.redacted) fail('ALREADY_REDACTED', `evidence ${b.evidenceId} is already redacted`);
       requireString(b.reason, 'reason', LIMITS.reason, { allowEmpty: true });
@@ -247,8 +267,8 @@ export function applyEvent(state, event, ctx) {
     case 'claim.proposed': {
       requireRole(event, 'interpreter', 'participant');
       requireKeys(b, ['claimId', 'statement', 'citations', 'counterEvidence', 'confidence', 'topics', 'generator', 'uncertainty'], 'body');
-      requireString(b.claimId, 'claimId', LIMITS.label);
-      if (s.claims[b.claimId]) fail('DUPLICATE_ID', `claim ${b.claimId} already exists`);
+      requireId(b.claimId, 'claimId');
+      if (own(s.claims, b.claimId)) fail('DUPLICATE_ID', `claim ${b.claimId} already exists`);
       requireString(b.statement, 'statement', LIMITS.statement);
 
       if (!b.generator || typeof b.generator !== 'object') fail('PROVENANCE_LABEL_MISSING', 'a claim must state what generated it');
@@ -286,7 +306,7 @@ export function applyEvent(state, event, ctx) {
       }
       checkBoundaries(s, b.statement, b.topics);
 
-      if (event.actor.role === 'interpreter' && disputedStatements(s).has(normalizeStatement(b.statement))) {
+      if (event.actor.role === 'interpreter' && own(s.disputed, 'k:' + normalizeStatement(b.statement))) {
         fail('REASSERTION_OF_DISPUTED', 'the participant has already contested or corrected this statement');
       }
 
@@ -320,9 +340,11 @@ export function applyEvent(state, event, ctx) {
     case 'claim.reviewed': {
       requireRole(event, 'participant');
       requireKeys(b, ['claimId', 'decision', 'reason', 'correctedStatement'], 'body');
-      const c = s.claims[b.claimId];
+      requireId(b.claimId, 'claimId');
+      const c = own(s.claims, b.claimId);
       if (!c) fail('NOT_FOUND', `claim ${b.claimId} does not exist`);
       if (!DECISIONS.includes(b.decision)) fail('INVALID_FIELD', `unknown decision "${b.decision}"`);
+      indexDisputes(s, c, -1);
       requireString(b.reason, 'reason', LIMITS.reason, { allowEmpty: b.decision === 'accept' });
       if (b.decision === 'correct') {
         requireString(b.correctedStatement, 'correctedStatement', LIMITS.statement);
@@ -343,6 +365,7 @@ export function applyEvent(state, event, ctx) {
         c.status = b.decision === 'accept' ? 'accepted' : 'contested';
       }
       c.reviews.push({ at, decision: b.decision, reason: b.reason, version: c.versions.length });
+      indexDisputes(s, c, +1);
       break;
     }
 
@@ -359,8 +382,8 @@ export function applyEvent(state, event, ctx) {
     case 'consent.granted': {
       requireRole(event, 'participant');
       requireKeys(b, ['consentId', 'recipient', 'purpose', 'scope', 'expiresAt'], 'body');
-      requireString(b.consentId, 'consentId', LIMITS.label);
-      if (s.consents[b.consentId]) fail('DUPLICATE_ID', `consent ${b.consentId} already exists`);
+      requireId(b.consentId, 'consentId');
+      if (own(s.consents, b.consentId)) fail('DUPLICATE_ID', `consent ${b.consentId} already exists`);
       requireString(b.recipient, 'recipient', LIMITS.label);
       requireString(b.purpose, 'purpose', LIMITS.label);
       requireIso(b.expiresAt, 'expiresAt');
@@ -372,11 +395,11 @@ export function applyEvent(state, event, ctx) {
       }
       if (b.scope.claimIds !== null) {
         if (!Array.isArray(b.scope.claimIds) || b.scope.claimIds.length === 0) fail('INVALID_FIELD', 'scope.claimIds must be null or a non-empty array');
-        for (const id of b.scope.claimIds) if (!s.claims[id]) fail('NOT_FOUND', `claim ${id} does not exist`);
+        for (const id of b.scope.claimIds) if (typeof id !== 'string' || !own(s.claims, id)) fail('NOT_FOUND', `claim ${id} does not exist`);
       }
       if (typeof b.scope.includeEvidence !== 'boolean') fail('INVALID_FIELD', 'scope.includeEvidence must be boolean');
       for (const id of s.consentOrder) {
-        const other = s.consents[id];
+        const other = own(s.consents, id);
         if (other.recipient === b.recipient && other.purpose === b.purpose && !other.revokedAt && at < other.expiresAt) {
           fail('CONSENT_DUPLICATE', 'an active consent already exists for this recipient and purpose; revoke it first');
         }
@@ -402,7 +425,8 @@ export function applyEvent(state, event, ctx) {
     case 'consent.revoked': {
       requireRole(event, 'participant');
       requireKeys(b, ['consentId', 'reason'], 'body');
-      const c = s.consents[b.consentId];
+      requireId(b.consentId, 'consentId');
+      const c = own(s.consents, b.consentId);
       if (!c) fail('NOT_FOUND', `consent ${b.consentId} does not exist`);
       if (c.revokedAt) fail('ALREADY_REVOKED', `consent ${b.consentId} is already revoked`);
       requireString(b.reason, 'reason', LIMITS.reason, { allowEmpty: true });
@@ -414,7 +438,7 @@ export function applyEvent(state, event, ctx) {
     case 'disclosure.made': {
       requireRole(event, 'recipient');
       requireKeys(b, ['disclosureId', 'recipient', 'purpose', 'consentId', 'receipt', 'payloadHash'], 'body');
-      requireString(b.disclosureId, 'disclosureId', LIMITS.label);
+      requireId(b.disclosureId, 'disclosureId');
       if (s.disclosures.some((d) => d.id === b.disclosureId)) fail('DUPLICATE_ID', `disclosure ${b.disclosureId} already exists`);
       if (event.actor.id !== b.recipient) fail('ACTOR_NOT_AUTHORIZED', 'a disclosure must be requested by its recipient');
       const recomputed = computeDisclosure(s, ctx.getBlob, { recipient: b.recipient, purpose: b.purpose, at }, {

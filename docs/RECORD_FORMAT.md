@@ -30,8 +30,8 @@ An exported record is a UTF-8 JSON object:
 
 ## Import rules (in order)
 
-1. Structural checks: format, version, `events` array (non-empty, ≤ 100,000), `blobs` object,
-   `eventCount` equal to the number of events.
+1. Structural checks: format, version, no unknown top-level fields, `events` array (non-empty,
+   ≤ 20,000), `blobs` object, `eventCount` equal to the number of events. Total size ≤ 20 MB.
 2. Chain: `seq` runs 1..n, each `prev` links to the previous event, each `hash` matches. `head`
    equals the last hash. If the caller supplies an expected head, it must match.
 3. Content: each blob's hash matches its text. Every blob is referenced by some `evidence.added`
@@ -42,3 +42,10 @@ An exported record is a UTF-8 JSON object:
 
 The event body schemas are defined by the validation code in `src/policy.js`, which rejects
 unexpected fields.
+
+## Value rules
+
+- **Identifiers** (evidence, claim, consent and disclosure ids) match `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$`.
+- **Timestamps** are exactly `YYYY-MM-DDTHH:MM:SS.sssZ` (UTC, millisecond precision) and must be
+  a real calendar instant. Event timestamps never decrease.
+- **Text** must be well-formed UTF-16 (no unpaired surrogates).

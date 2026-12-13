@@ -38,7 +38,7 @@ const style = '\n' + readFileSync(resolve(root, 'demo/style.css'), 'utf8');
 const b64 = (s) => createHash('sha256').update(s, 'utf8').digest('base64');
 
 let html = readFileSync(resolve(root, 'demo/index.html'), 'utf8');
-const csp = `default-src 'none'; script-src 'sha256-${b64(script)}'; style-src 'sha256-${b64(style)}'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
+const csp = `default-src 'none'; script-src 'sha256-${b64(script)}'; style-src 'sha256-${b64(style)}'; connect-src 'none'; form-action 'none'; base-uri 'none'`;
 html = html
   .replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, `<meta http-equiv="Content-Security-Policy" content="${csp}">`)
   .replace('<link rel="stylesheet" href="style.css">', () => `<style>${style}</style>`)

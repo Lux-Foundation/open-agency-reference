@@ -119,7 +119,9 @@ if (chrome && !args.includes('--skip-browser')) {
     '--proxy-server=http://127.0.0.1:9', '--host-resolver-rules=MAP * ~NOTFOUND', `--log-net-log=${netlog}`, '--virtual-time-budget=5000', '--dump-dom', `file://${bundle}#selftest`], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
   const m = /<pre id="selftest-result">([\s\S]*?)<\/pre>/.exec(r.stdout ?? '');
   const selftest = m ? m[1] : `NO OUTPUT (exit ${r.status})`;
-  const urls = existsSync(netlog) ? [...new Set([...readFileSync(netlog, 'utf8').matchAll(/"url":"([^"]+)"/g)].map((x) => x[1]))] : [];
+  // Keep only scheme://host/path: browser-internal URLs carry query strings (e.g. Chrome's own embedded keys).
+  const strip = (u) => u.split(/[?#]/)[0];
+  const urls = existsSync(netlog) ? [...new Set([...readFileSync(netlog, 'utf8').matchAll(/"url":"([^"]+)"/g)].map((x) => strip(x[1])))] : [];
   const pageOrigin = urls.filter((u) => /example\.invalid|^file:/.test(u));
   record('browser self-test of standalone demo (headless Chrome)', /SELFTEST OK/.test(selftest), selftest);
   record('browser network log: no request originated from the page', pageOrigin.length === 0, {

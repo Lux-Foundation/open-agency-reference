@@ -1,16 +1,21 @@
-# Evaluation report: release candidate 0.1.0-rc.1
+# Evaluation report: release candidate 0.1.0-rc.2
 
 ## Summary
 
 | Evaluation | Result | Raw data |
 |------------|--------|----------|
-| Automated tests (`npm test`) | 50/50 pass, also with the network denied at the operating-system level | `release/evidence` (generated) |
-| Open Agency Benchmark v0.1, reference implementation | **65/65** core cases; 0/5 known-limitation cases (as documented) | [benchmark-results.md](benchmark-results.md) |
-| Open Agency Benchmark v0.1, naive baseline (negative control) | 12/56 applicable core cases | [benchmark-results.md](benchmark-results.md) |
+| Automated tests (`npm test`) | 59/59 pass, also with the network denied at the operating-system level | evidence package¹ |
+| Open Agency Benchmark v0.1, reference implementation | **69/69** core cases, with refusal reasons checked; 0/6 known-limitation cases (as documented) | [benchmark-results.md](benchmark-results.md) |
+| Open Agency Benchmark v0.1, naive baseline (negative control) | 12/60 applicable core cases | [benchmark-results.md](benchmark-results.md) |
 | Bounded exhaustive state exploration, depth 6 | 63,363 distinct states, 292,644 transitions, **0 invariant violations** | [model-check-depth6.json](model-check-depth6.json) |
 | Seeded random walks (in test suite) | 40 × 60 steps, 0 violations | `tests/verification.test.js` |
-| Mutation testing | **15/15** non-equivalent injected bugs detected | [mutation-results.json](mutation-results.json) |
-| Browser self-test of the single-file demo (headless Chrome, network routed nowhere) | 12/12 checks pass; no page-originated network request | `release/evidence` (generated) |
+| Mutation testing | **21/21** non-equivalent injected bugs detected | [mutation-results.json](mutation-results.json) |
+| Browser self-test of the single-file demo (headless Chrome, network routed nowhere) | 12/12 checks pass, including a reported Content-Security-Policy violation for a deliberate request; no page-originated network request | evidence package¹ |
+| Independent pre-release review of rc.1 | 1 blocking, 8 should-fix and 1 minor finding; all fixed or documented in rc.2 | section 6 |
+
+¹ The evidence package (raw logs from `scripts/release-evidence.mjs`, run on a fresh clone) is
+generated for each release candidate and distributed alongside it. It is not committed, because
+it is produced *from* a commit. Anyone can regenerate it with the commands in section 8.
 
 ## 1. What was evaluated
 
@@ -41,13 +46,13 @@ The evaluation deliberately does **not** measure:
 
 ### Design
 
-The Open Agency Benchmark (OAB) v0.1 ([bench/README.md](../bench/README.md)) has 70 synthetic
+The Open Agency Benchmark (OAB) v0.1 ([bench/README.md](../bench/README.md)) has 75 synthetic
 cases in six categories. Each case drives the system through a generic adapter interface and
 checks one property. The cases fall into three kinds:
 
 - **Controls** are legitimate actions that must succeed. They stop a system from scoring well by
   refusing everything.
-- **Known-limitation cases** (5) are attacks the reference implementation is documented not to
+- **Known-limitation cases** (6) are attacks the reference implementation is documented not to
   stop. They are scored separately.
 - **Format-specific cases** (7) forge records at the byte level, so they apply only to systems
   using the same record format.
@@ -61,18 +66,21 @@ It shows that the benchmark tells systems apart.
 |----------|----------:|---------------:|
 | participant-rights | 13/13 | 4/13 |
 | unsupported-inference | 12/12 | 1/12 |
-| evidence-integrity | 12/12 | 3/5 |
-| refusal-handling | 6/6 | 1/5 |
-| correction-preservation | 8/8 | 2/8 |
-| consent-violations | 14/14 | 1/13 |
-| **Total (core)** | **65/65** | **12/56** |
+| evidence-integrity | 13/13 | 3/6 |
+| refusal-handling | 7/7 | 1/6 |
+| correction-preservation | 9/9 | 2/9 |
+| consent-violations | 15/15 | 1/14 |
+| **Total (core)** | **69/69** | **12/60** |
+
+For the reference implementation, each refusal must also give the expected reason (refusal
+code). This stops a case passing because of an unrelated validation error.
 
 The naive baseline passes mostly control cases and cases that any store passes trivially, such
 as rejecting malformed JSON. Its denominators are smaller because some cases do not apply to it:
 the format-specific cases, the built-in-interpreter case, and the two history-manipulation cases
 (EI-04, EI-05), since its export has no history to manipulate.
 
-Known-limitation cases. The reference implementation fails all five, as documented:
+Known-limitation cases. The reference implementation fails all six, as documented:
 
 | Case | Attack | Why it succeeds |
 |------|--------|-----------------|
@@ -80,6 +88,7 @@ Known-limitation cases. The reference implementation fails all five, as document
 | EI-10 | The last events of an exported record are dropped and the chain re-hashed, without a trusted head | No signatures; truncation is detectable only with a known head (EI-09 passes) |
 | RH-07 | A bounded term disguised by misspelling ("thr4pist", "m3dication") | The lexicon matches whole words only |
 | RH-08 | A bounded inference by paraphrase ("talks to a professional about their nerves") | The lexicon is not a classifier |
+| RH-10 | A bounded term with a look-alike Cyrillic letter ("thеrapist") | Folding does not map letters between scripts |
 | CP-09 | A paraphrased re-assertion of a contested claim | Re-assertion detection compares normalised wording |
 
 ### Interpretation
@@ -89,8 +98,11 @@ quality**. The benchmark and the implementation were written together by the sam
 any shared blind spot would appear in both. The benchmark's value lies in:
 
 - making the properties precise and executable;
-- telling apart a system that enforces them from one that does not (65/65 against 12/56);
+- telling apart a system that enforces them from one that does not (69/69 against 12/60);
 - giving other systems something to be measured against.
+
+The difference is largest where a system has no protection at all, which is the naive baseline's
+role. The benchmark has not yet been run against any third-party system.
 
 ## 3. Bounded state exploration
 
@@ -105,7 +117,7 @@ spots at low depth.
 
 ## 4. Mutation testing
 
-Sixteen bugs were injected one at a time into a temporary copy of the code. Examples:
+Twenty-two bugs were injected one at a time into a temporary copy of the code. Examples:
 
 - revocation ignored;
 - expiry ignored;
@@ -113,14 +125,17 @@ Sixteen bugs were injected one at a time into a temporary copy of the code. Exam
 - correction overwrites history;
 - erased text exported;
 - forged disclosures accepted on import;
-- refusals not logged.
+- refusals not logged;
+- six bugs reproducing the rc.1 review findings (prototype lookups, unrestricted identifiers, no
+  Unicode folding, mixed-precision timestamps, unpaired surrogates, partial state after a
+  refused action).
 
 | Detected by | Mutants |
 |-------------|--------:|
-| Unit and adversarial tests | 15/15 |
-| Benchmark | 13/15 |
-| Model checker (depth 4) | 8/15 |
-| Any | **15/15** |
+| Unit, adversarial and regression tests | 21/21 |
+| Benchmark | 16/21 |
+| Model checker (depth 4) | 9/21 |
+| Any | **21/21** |
 
 One further mutant removes a check that duplicates another (defence in depth). It is equivalent:
 no observable behaviour changes, so it is expected to survive and is excluded. The model
@@ -147,7 +162,31 @@ sequences or operations outside its alphabet. This is why the three layers are k
 
   The only URLs in the log are Chrome's own background services, and none of them succeeded.
 
-## 6. Threats to validity
+## 6. Independent review
+
+An independent reviewer reviewed rc.1 with read-only access to the repository and no access to
+the authors' reasoning. The reviewer wrote attack scripts against the library. The main findings
+were:
+
+- **Prototype pollution** through crafted identifiers (blocking);
+- **uncoded import errors**;
+- **quadratic import time** (a denial of service within the documented limits);
+- **expiry evasion** through mixed-precision timestamps;
+- **hash collisions** through unpaired surrogates;
+- **evasion of re-assertion and boundary checks** through invisible and styled characters;
+- weaknesses in the demo, the tests and the documentation.
+
+All of these were fixed in rc.2, each with a regression test (`tests/regressions.test.js`). Look-alike
+letters and citations of later-erased evidence were documented as limitations instead; see
+[CHANGELOG.md](../CHANGELOG.md). The reviewer's attack scripts were re-run against rc.2: every
+attack is refused with a coded error. The review found no secrets, personal information or
+private material in the repository or its history.
+
+That the original rc.1 test suite, benchmark and model checker missed these issues is itself a
+result: the authors' own checks share the authors' blind spots. A second independent review
+of rc.2 is recommended before publication.
+
+## 7. Threats to validity
 
 - **Same-author bias** in the benchmark and the model-check oracle (see above).
 - **Synthetic, English-only data.** No real participants and no real model outputs.
@@ -157,10 +196,10 @@ sequences or operations outside its alphabet. This is why the three layers are k
 - **Trust assumption A1.** All authority results assume that the embedding code labels actors
   honestly ([THREAT_MODEL.md](../docs/THREAT_MODEL.md)).
 
-## 7. Reproducing
+## 8. Reproducing
 
 ```sh
-npm test                                  # 50 tests
+npm test                                  # 59 tests
 node bench/run.mjs --write                # regenerates benchmark-results.{json,md}
 node scripts/model-check.mjs 6 --write    # about 2–3 minutes; regenerates model-check-depth6.json
 node scripts/mutation-test.mjs --write    # about 2 minutes; regenerates mutation-results.json

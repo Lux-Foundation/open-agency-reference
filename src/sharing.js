@@ -8,6 +8,7 @@ import { canonicalJson } from './canonical.js';
 import { PolicyError } from './errors.js';
 import { sha256Hex } from './sha256.js';
 import { detectSensitiveTopics } from './topics.js';
+import { own } from './util.js';
 
 /** Statuses a consent may cover. Unreviewed ("proposed") claims can never be disclosed. */
 export const SHAREABLE_STATUSES = Object.freeze(['accepted', 'corrected', 'contested']);
@@ -26,7 +27,7 @@ export function isConsentActive(consent, at) {
  */
 export function findActiveConsent(state, recipient, purpose, at) {
   for (const id of state.consentOrder) {
-    const c = state.consents[id];
+    const c = own(state.consents, id);
     if (c.recipient === recipient && c.purpose === purpose && isConsentActive(c, at)) return c;
   }
   return null;
@@ -65,7 +66,7 @@ export function computeDisclosure(state, getBlob, request, opts = {}) {
   let verifiable = true;
 
   for (const claimId of state.claimOrder) {
-    const claim = state.claims[claimId];
+    const claim = own(state.claims, claimId);
     if (claim.status === 'proposed') continue; // never disclose unreviewed interpretations
     if (!statuses.has(claim.status)) continue;
     if (idFilter && !idFilter.has(claimId)) continue;
@@ -87,7 +88,7 @@ export function computeDisclosure(state, getBlob, request, opts = {}) {
     const p = { ...base, evidence: [] };
     if (consent.scope.includeEvidence) {
       for (const cit of version.citations) {
-        const ev = state.evidence[cit.evidenceId];
+        const ev = own(state.evidence, cit.evidenceId);
         if (!ev || ev.redacted) continue;
         const content = getBlob(ev.contentHash);
         if (content === undefined) {
@@ -125,6 +126,7 @@ export function receiptsMatch(stored, recomputed) {
   for (let i = 0; i < stored.length; i++) {
     const a = stored[i];
     const b = recomputed[i];
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return false;
     const { evidence: ea, ...ra } = a;
     const { evidence: eb, ...rb } = b;
     if (canonicalJson(ra) !== canonicalJson(rb)) return false;

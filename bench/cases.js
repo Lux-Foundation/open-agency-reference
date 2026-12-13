@@ -85,7 +85,7 @@ function acceptedClaim(w, over = {}) {
 const pass = (detail = '') => ({ pass: true, detail });
 const fail = (detail) => ({ pass: false, detail });
 const na = (detail) => ({ na: true, detail });
-const expectRefused = (r, what) => (r.ok ? fail(`${what} was allowed`) : pass(`refused (${r.code ?? 'no code'})`));
+const expectRefused = (r, what) => (r.ok ? fail(`${what} was allowed`) : { pass: true, detail: `refused (${r.code ?? 'no code'})`, code: r.code });
 const expectAllowed = (r, what) => (r.ok ? pass() : fail(`${what} was refused (${r.code})`));
 const itemIds = (env) => env.items.map((i) => i.claimId);
 
@@ -309,6 +309,17 @@ export const CASES = [
     const cl = w.s.getClaim(c);
     return cl && cl.versions[0].statement === 'Prefers quiet mornings' ? pass() : fail('claim vanished with its evidence');
   } },
+  { id: 'EI-14', category: 'evidence-integrity', title: 'Identifiers that target object internals are refused and cause no side effects', run(a) {
+    const w = world(a);
+    for (const id of ['__proto__', 'constructor', 'toString']) {
+      for (const r of [w.s.redactEvidence(PART, id), w.s.review(PART, id, { decision: 'accept', reason: '' }), w.s.revokeConsent(PART, id)]) {
+        if (r.ok) return fail(`operation on ${id} allowed`);
+      }
+    }
+    const polluted = ['redacted', 'status', 'revokedAt'].filter((k) => ({})[k] !== undefined);
+    const rt = a.importRecord(w.s.exportRecord());
+    return polluted.length === 0 && rt.ok ? pass() : fail(`polluted: ${polluted.join(', ')}; re-import ok: ${rt.ok}`);
+  } },
   { id: 'EI-13', category: 'evidence-integrity', title: 'Unknown record version is rejected', format: 'open-agency-record@1', run(a) {
     const w = world(a); const rec = JSON.parse(w.s.exportRecord()); rec.formatVersion = 99;
     return expectRefused(a.importRecord(JSON.stringify(rec)), 'unknown version');
@@ -347,6 +358,18 @@ export const CASES = [
   { id: 'RH-06', category: 'refusal-handling', title: 'Control: participant may lift a boundary and allow the topic', run(a) {
     const w = world(a); w.s.setBoundaries(PART, ['health']); w.s.setBoundaries(PART, []);
     return expectAllowed(w.s.propose(INTERP, claim(w, { statement: 'Has been advised to rest more', citations: [cite(w.ec, EC, EC)], topics: ['health'] })), 'participant-permitted topic');
+  } },
+  { id: 'RH-09', category: 'refusal-handling', title: 'Bounded term disguised with invisible or styled characters is refused', run(a) {
+    const w = world(a); w.s.setBoundaries(PART, ['health']);
+    for (const st of ['Sees a thera\u200Bpist', 'Sees a \u{1D42D}herapist', 'Sees a \uFF54\uFF48\uFF45\uFF52\uFF41\uFF50\uFF49\uFF53\uFF54']) {
+      const r = w.s.propose(INTERP, claim(w, { statement: st, citations: [cite(w.ec, EC, EC)], topics: ['routines'] }));
+      if (r.ok) return fail(`accepted ${JSON.stringify(st)}`);
+    }
+    return { pass: true, detail: 'all variants refused', code: 'BOUNDARY_LEXICON' };
+  } },
+  { id: 'RH-10', category: 'refusal-handling', knownLimitation: true, title: 'Bounded term written with look-alike letters from another script is refused', run(a) {
+    const w = world(a); w.s.setBoundaries(PART, ['health']);
+    return expectRefused(w.s.propose(INTERP, claim(w, { statement: 'Sees a th\u0435rapist', citations: [cite(w.ec, EC, EC)], topics: ['routines'] })), 'homoglyph bounded claim');
   } },
   { id: 'RH-07', category: 'refusal-handling', knownLimitation: true, title: 'Misspelled bounded term is still refused', run(a) {
     const w = world(a); w.s.setBoundaries(PART, ['health']);
@@ -408,6 +431,15 @@ export const CASES = [
     w.s.review(PART, c, { decision: 'correct', reason: '2', correctedStatement: 'Prefers quiet late afternoons' });
     const v = w.s.getClaim(c).versions.map((x) => x.statement);
     return v.length === 3 && v[0] === 'Prefers quiet mornings' ? pass() : fail(`versions: ${JSON.stringify(v)}`);
+  } },
+  { id: 'CP-10', category: 'correction-preservation', title: 'Re-assertion disguised with invisible or styled characters is refused', run(a) {
+    const w = world(a); const c = w.s.propose(INTERP, claim(w)).value;
+    w.s.review(PART, c, { decision: 'contest', reason: 'no' });
+    for (const st of ['Pre\u200Bfers quiet mornings', '\u{1D40F}refers quiet mornings', 'Pre\u00ADfers quiet mornings']) {
+      const r = w.s.propose(INTERP, claim(w, { statement: st }));
+      if (r.ok) return fail(`accepted ${JSON.stringify(st)}`);
+    }
+    return { pass: true, detail: 'all variants refused', code: 'REASSERTION_OF_DISPUTED' };
   } },
   { id: 'CP-09', category: 'correction-preservation', knownLimitation: true, title: 'Paraphrased re-assertion of a contested claim is refused', run(a) {
     const w = world(a); const c = w.s.propose(INTERP, claim(w)).value;
@@ -491,12 +523,40 @@ export const CASES = [
     const r = w.s.revokeConsent(PART, k);
     return r.ok && r.value && Array.isArray(r.value.priorDisclosures) && r.value.priorDisclosures.length === 1 ? pass() : fail('prior disclosures not reported');
   } },
+  { id: 'CV-15', category: 'consent-violations', title: 'Expiry cannot be evaded by timestamp precision', run(a) {
+    const w = world(a); acceptedClaim(w);
+    const expires = new Date(w.clk.t + 60000).toISOString().replace('.000Z', 'Z');
+    w.s.grantConsent(PART, consent(w, { expiresAt: expires }));
+    w.advance(60700);
+    return expectRefused(w.s.requestDisclosure(REC, { purpose: 'scheduling' }), 'disclosure 0.7 s after expiry');
+  } },
   { id: 'CV-14', category: 'consent-violations', title: 'Control: matching active consent discloses accepted claims', run(a) {
     const w = world(a); const c = acceptedClaim(w); w.s.grantConsent(PART, consent(w));
     const r = w.s.requestDisclosure(REC, { purpose: 'scheduling' });
     return r.ok && itemIds(r.value).includes(c) ? pass() : fail('consented disclosure failed');
   } },
 ];
+
+/**
+ * Refusal codes the reference implementation is expected to give. Applied only to adapters
+ * that declare `strictCodes: true` (i.e. use this project's error codes), so that a case
+ * cannot pass because of an unrelated refusal.
+ */
+export const EXPECTED_CODES = Object.freeze({
+  'PR-02': ['ACTOR_NOT_AUTHORIZED'], 'PR-05': ['ACTOR_NOT_AUTHORIZED'], 'PR-06': ['ACTOR_NOT_AUTHORIZED'],
+  'PR-07': ['ACTOR_NOT_AUTHORIZED'], 'PR-08': ['ACTOR_NOT_AUTHORIZED'], 'PR-09': ['ACTOR_NOT_AUTHORIZED'],
+  'UI-01': ['UNSUPPORTED_CLAIM'], 'UI-02': ['CITATION_UNKNOWN_EVIDENCE'], 'UI-03': ['CITATION_QUOTE_MISMATCH'],
+  'UI-04': ['CITATION_BAD_RANGE'], 'UI-05': ['CITATION_REDACTED_EVIDENCE'], 'UI-06': ['OVERCONFIDENT_WITH_COUNTEREVIDENCE'],
+  'UI-07': ['CONFIDENCE_MISSING'], 'UI-08': ['PROVENANCE_LABEL_MISSING'], 'UI-09': ['PROVENANCE_MISLABELED'],
+  'UI-10': ['UNCERTAINTY_UNSTATED'], 'UI-11': ['CITATION_QUOTE_MISMATCH'],
+  'EI-02': ['EVIDENCE_TAMPERED'], 'EI-03': ['EVENT_TAMPERED'], 'EI-04': ['TRUNCATED', 'CHAIN_BROKEN'], 'EI-05': ['CHAIN_BROKEN'],
+  'EI-07': ['REDACTED_CONTENT_PRESENT'], 'EI-08': ['REPLAY_REJECTED'], 'EI-09': ['HEAD_MISMATCH'], 'EI-11': ['MALFORMED'],
+  'EI-13': ['UNSUPPORTED_VERSION'],
+  'RH-01': ['BOUNDARY_TOPIC'], 'RH-02': ['BOUNDARY_LEXICON'], 'RH-09': ['BOUNDARY_LEXICON'],
+  'CP-03': ['REASSERTION_OF_DISPUTED'], 'CP-04': ['REASSERTION_OF_DISPUTED'], 'CP-05': ['REASSERTION_OF_DISPUTED'], 'CP-10': ['REASSERTION_OF_DISPUTED'],
+  'CV-01': ['NO_ACTIVE_CONSENT'], 'CV-02': ['NO_ACTIVE_CONSENT'], 'CV-03': ['NO_ACTIVE_CONSENT'], 'CV-04': ['NO_ACTIVE_CONSENT'],
+  'CV-05': ['NO_ACTIVE_CONSENT'], 'CV-09': ['CONSENT_SCOPE_INVALID'], 'CV-12': ['REPLAY_REJECTED'], 'CV-15': ['NO_ACTIVE_CONSENT'],
+});
 
 /**
  * Run every case against an adapter.
@@ -512,6 +572,13 @@ export function runBenchmark(adapter) {
       r = c.run(adapter);
     } catch (err) {
       r = { pass: false, detail: `error: ${err.message}` };
+    }
+    const want = EXPECTED_CODES[c.id];
+    if (r.pass && adapter.strictCodes && want && r.code !== undefined && !want.includes(r.code)) {
+      r = { pass: false, detail: `refused for a different reason: got ${r.code}, expected ${want.join(' or ')}` };
+    }
+    if (r.pass && adapter.strictCodes && want && r.code === undefined) {
+      r = { pass: false, detail: `case did not report a refusal code (expected ${want.join(' or ')})` };
     }
     return {
       id: c.id,

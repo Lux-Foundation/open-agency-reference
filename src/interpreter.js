@@ -10,6 +10,7 @@
 import { PolicyError } from './errors.js';
 import { normalizeStatement } from './policy.js';
 import { detectSensitiveTopics } from './topics.js';
+import { own } from './util.js';
 
 export const SIMULATED_GENERATOR = Object.freeze({
   kind: 'simulated',
@@ -193,7 +194,7 @@ export function runSimulatedInterpreter(vault) {
 
   const existing = new Set();
   for (const id of state.claimOrder) {
-    for (const v of state.claims[id].versions) existing.add(normalizeStatement(v.statement));
+    for (const v of own(state.claims, id).versions) existing.add(normalizeStatement(v.statement));
   }
 
   const proposed = [];

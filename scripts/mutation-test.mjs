@@ -19,7 +19,7 @@ const MUTANTS = [
   ['M06', 'src/sharing.js', 'if (!statuses.has(claim.status)) continue;', '', 'consent status scope ignored'],
   ['M07', 'src/sharing.js', 'if (bounded.size === 0) return false;', 'return false;', 'boundaries ignored when sharing'],
   ['M08', 'src/policy.js', 'if (sha256Hex(content.slice(c.start, c.end)) !== c.quoteHash) {', 'if (false) {', 'quotes not checked against evidence'],
-  ['M09', 'src/policy.js', "if (event.actor.role === 'interpreter' && disputedStatements(s).has(normalizeStatement(b.statement))) {", 'if (false) {', 're-assertion of disputed statements allowed'],
+  ['M09', 'src/policy.js', "if (event.actor.role === 'interpreter' && own(s.disputed, 'k:' + normalizeStatement(b.statement))) {", 'if (false) {', 're-assertion of disputed statements allowed'],
   ['M10', 'src/policy.js', "        c.versions.push({\n          n: c.versions.length + 1,", "        c.versions = [];\n        c.versions.push({\n          n: c.versions.length + 1,", 'correction overwrites history'],
   ['M11', 'src/policy.js', "if (b.counterEvidence.length > 0 && b.confidence.level === 'high') {", 'if (false) {', 'high confidence allowed despite contradiction'],
   ['M12', 'src/policy.js', 'if (recomputed.consentId !== b.consentId || !receiptsMatch(b.receipt, recomputed.receipt)) {', 'if (false) {', 'imported disclosures not re-checked against consent'],
@@ -29,6 +29,12 @@ const MUTANTS = [
   ], null, 'erasure keeps the text and exports it (both safeguards removed)'],
   ['M14', 'src/vault.js', "        this._append(actor, 'attempt.refused', { action, code: err.code, message: err.message.slice(0, 1000) });", '', 'refused attempts not logged'],
   ['M15', 'src/vault.js', "if (sha256Hex(content) !== hash) throw new IntegrityError('EVIDENCE_TAMPERED'", "if (false) throw new IntegrityError('EVIDENCE_TAMPERED'", 'import does not hash-check evidence text'],
+  ['M17', 'src/util.js', "return typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;", 'return obj[key];', 'lookups follow the prototype chain'],
+  ['M18', 'src/util.js', "export const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;", 'export const ID_RE = /^[\\s\\S]{1,64}$/;', 'identifiers not restricted (allows __proto__)'],
+  ['M19', 'src/util.js', "return s.normalize('NFKC').replace(/\\p{Default_Ignorable_Code_Point}/gu, '').toLowerCase().normalize('NFKC');", 'return s.toLowerCase();', 'no Unicode folding for comparisons'],
+  ['M20', 'src/util.js', "export function isCanonicalIso(v) {\n", "export function isCanonicalIso(v) {\n  return typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$/.test(v) && !Number.isNaN(Date.parse(v));\n", 'timestamps of mixed precision accepted (the rc.1 behaviour)'],
+  ['M21', 'src/util.js', "  return typeof s === 'string' && !/[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]/.test(s);", "  return typeof s === 'string';", 'unpaired surrogates accepted'],
+  ['M22', 'src/vault.js', "      this._rebuild();\n      throw err;", '      throw err;', 'refused live action leaves partial state changes'],
   ['M16', 'src/policy.js', "  if (b.counterEvidence.length > 0 && b.uncertainty.trim() === '') {", '  if (false) {', 'contradiction without stated uncertainty allowed'],
 ];
 

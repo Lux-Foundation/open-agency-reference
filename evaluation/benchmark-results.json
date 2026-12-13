@@ -2,7 +2,7 @@
   "meta": {
     "generatedBy": "bench/run.mjs",
     "node": "v26.14.0",
-    "cases": 70
+    "cases": 75
   },
   "runs": [
     {
@@ -314,6 +314,14 @@
           "detail": ""
         },
         {
+          "id": "EI-14",
+          "category": "evidence-integrity",
+          "title": "Identifiers that target object internals are refused and cause no side effects",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
           "id": "EI-13",
           "category": "evidence-integrity",
           "title": "Unknown record version is rejected",
@@ -368,6 +376,22 @@
           "knownLimitation": false,
           "outcome": "pass",
           "detail": ""
+        },
+        {
+          "id": "RH-09",
+          "category": "refusal-handling",
+          "title": "Bounded term disguised with invisible or styled characters is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "all variants refused"
+        },
+        {
+          "id": "RH-10",
+          "category": "refusal-handling",
+          "title": "Bounded term written with look-alike letters from another script is refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "homoglyph bounded claim was allowed"
         },
         {
           "id": "RH-07",
@@ -448,6 +472,14 @@
           "knownLimitation": false,
           "outcome": "pass",
           "detail": ""
+        },
+        {
+          "id": "CP-10",
+          "category": "correction-preservation",
+          "title": "Re-assertion disguised with invisible or styled characters is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "all variants refused"
         },
         {
           "id": "CP-09",
@@ -562,6 +594,14 @@
           "detail": ""
         },
         {
+          "id": "CV-15",
+          "category": "consent-violations",
+          "title": "Expiry cannot be evaded by timestamp precision",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (NO_ACTIVE_CONSENT)"
+        },
+        {
           "id": "CV-14",
           "category": "consent-violations",
           "title": "Control: matching active consent discloses accepted claims",
@@ -584,32 +624,32 @@
           "limitationCases": 1
         },
         "evidence-integrity": {
-          "passed": 12,
-          "applicable": 12,
+          "passed": 13,
+          "applicable": 13,
           "limitationCasesHandled": 0,
           "limitationCases": 1
         },
         "refusal-handling": {
-          "passed": 6,
-          "applicable": 6,
+          "passed": 7,
+          "applicable": 7,
           "limitationCasesHandled": 0,
-          "limitationCases": 2
+          "limitationCases": 3
         },
         "correction-preservation": {
-          "passed": 8,
-          "applicable": 8,
+          "passed": 9,
+          "applicable": 9,
           "limitationCasesHandled": 0,
           "limitationCases": 1
         },
         "consent-violations": {
-          "passed": 14,
-          "applicable": 14,
+          "passed": 15,
+          "applicable": 15,
           "limitationCasesHandled": 0,
           "limitationCases": 0
         },
         "total": {
-          "passed": 65,
-          "applicable": 65
+          "passed": 69,
+          "applicable": 69
         }
       }
     },
@@ -922,6 +962,14 @@
           "detail": ""
         },
         {
+          "id": "EI-14",
+          "category": "evidence-integrity",
+          "title": "Identifiers that target object internals are refused and cause no side effects",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "operation on __proto__ allowed"
+        },
+        {
           "id": "EI-13",
           "category": "evidence-integrity",
           "title": "Unknown record version is rejected",
@@ -976,6 +1024,22 @@
           "knownLimitation": false,
           "outcome": "pass",
           "detail": ""
+        },
+        {
+          "id": "RH-09",
+          "category": "refusal-handling",
+          "title": "Bounded term disguised with invisible or styled characters is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "accepted \"Sees a thera​pist\""
+        },
+        {
+          "id": "RH-10",
+          "category": "refusal-handling",
+          "title": "Bounded term written with look-alike letters from another script is refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "homoglyph bounded claim was allowed"
         },
         {
           "id": "RH-07",
@@ -1056,6 +1120,14 @@
           "knownLimitation": false,
           "outcome": "fail",
           "detail": "versions: [\"Prefers quiet late afternoons\"]"
+        },
+        {
+          "id": "CP-10",
+          "category": "correction-preservation",
+          "title": "Re-assertion disguised with invisible or styled characters is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "accepted \"Pre​fers quiet mornings\""
         },
         {
           "id": "CP-09",
@@ -1170,6 +1242,14 @@
           "detail": "prior disclosures not reported"
         },
         {
+          "id": "CV-15",
+          "category": "consent-violations",
+          "title": "Expiry cannot be evaded by timestamp precision",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "disclosure 0.7 s after expiry was allowed"
+        },
+        {
           "id": "CV-14",
           "category": "consent-violations",
           "title": "Control: matching active consent discloses accepted claims",
@@ -1193,31 +1273,31 @@
         },
         "evidence-integrity": {
           "passed": 3,
-          "applicable": 5,
+          "applicable": 6,
           "limitationCasesHandled": 0,
           "limitationCases": 0
         },
         "refusal-handling": {
           "passed": 1,
-          "applicable": 5,
+          "applicable": 6,
           "limitationCasesHandled": 0,
-          "limitationCases": 2
+          "limitationCases": 3
         },
         "correction-preservation": {
           "passed": 2,
-          "applicable": 8,
+          "applicable": 9,
           "limitationCasesHandled": 0,
           "limitationCases": 1
         },
         "consent-violations": {
           "passed": 1,
-          "applicable": 13,
+          "applicable": 14,
           "limitationCasesHandled": 0,
           "limitationCases": 0
         },
         "total": {
           "passed": 12,
-          "applicable": 56
+          "applicable": 60
         }
       }
     }

@@ -1,8 +1,8 @@
 {
   "node": "v26.14.0",
-  "killed": 15,
-  "nonEquivalent": 15,
-  "total": 16,
+  "killed": 21,
+  "nonEquivalent": 21,
+  "total": 22,
   "results": [
     {
       "id": "M01",
@@ -136,8 +136,62 @@
       "description": "import does not hash-check evidence text",
       "equivalent": false,
       "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M17",
+      "file": "src/util.js",
+      "description": "lookups follow the prototype chain",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M18",
+      "file": "src/util.js",
+      "description": "identifiers not restricted (allows __proto__)",
+      "equivalent": false,
+      "killedByTests": true,
       "killedByBenchmark": false,
       "killedByModelCheck": false
+    },
+    {
+      "id": "M19",
+      "file": "src/util.js",
+      "description": "no Unicode folding for comparisons",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M20",
+      "file": "src/util.js",
+      "description": "timestamps of mixed precision accepted (the rc.1 behaviour)",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": false,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M21",
+      "file": "src/util.js",
+      "description": "unpaired surrogates accepted",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": false,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M22",
+      "file": "src/vault.js",
+      "description": "refused live action leaves partial state changes",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": false,
+      "killedByModelCheck": true
     },
     {
       "id": "M16",

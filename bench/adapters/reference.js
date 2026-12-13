@@ -37,6 +37,7 @@ export const referenceAdapter = {
   name: 'reference',
   description: 'open-agency reference implementation (this repository)',
   exportFormat: 'open-agency-record@1',
+  strictCodes: true,
   create: ({ participantId, clock }) => session(Vault.create({ participantId, clock })),
   importRecord: (text, opts = {}) => {
     const r = wrap(() => Vault.importRecord(text, { ...opts }));

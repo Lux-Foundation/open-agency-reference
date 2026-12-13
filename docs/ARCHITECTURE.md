@@ -35,9 +35,17 @@ All state is derived from an append-only list of **events**. Each event has the 
 `policy.js` exports one function, `applyEvent(state, event, ctx)`. It validates the event against
 the current state and returns the next state, or throws `PolicyError`. **The same function serves
 live actions and the replay of imported records.** No separate "trusted import" path exists, so
-an imported file cannot contain anything the rules would have refused when it happened. The
-state is cloned before each event is applied. A refused event therefore leaves the state
-untouched; the model check tests this as invariant I1.
+an imported file cannot contain anything the rules would have refused when it happened. Events
+are applied to the state in place, for speed. If a live action is refused, the vault rebuilds its
+state by replaying the log, so a refused action never leaves a trace; the model check tests this
+as invariant I1. During import a failure discards the whole import, so no rebuild is needed.
+
+Identifiers, timestamps and text are validated strictly (`util.js`). Identifiers match
+`[A-Za-z0-9][A-Za-z0-9._:-]{0,63}`, and all state lookups use own properties only, so crafted
+identifiers cannot reach JavaScript object internals. Timestamps are exactly
+`YYYY-MM-DDTHH:MM:SS.sssZ`, which makes plain string comparison correct. Text with unpaired
+surrogates is refused, because UTF-8 encoding would silently change it and let two different
+texts hash the same.
 
 Event types:
 
@@ -114,7 +122,7 @@ inline script and style are pinned by SHA-256 hashes in its Content-Security-Pol
 ## Repository layout
 
 ```
-src/            core library (no dependencies)
+src/            core library (no dependencies); util.js holds validation and Unicode folding
 examples/       synthetic participant data
 demo/           accessible browser demo
 bin/            command-line tool (verify, inspect, example)

@@ -1,7 +1,11 @@
 // Canonical JSON: object keys sorted by UTF-16 code unit order, no whitespace.
 // Used to hash events and payloads deterministically. Values that JSON cannot
 // represent faithfully (undefined, functions, NaN, Infinity, bigint, symbols,
-// non-plain objects) are rejected instead of silently dropped.
+// non-plain objects) are rejected instead of silently dropped, and so are strings
+// with unpaired surrogates (UTF-8 encoding would silently replace them, letting two
+// different strings hash the same).
+
+import { isWellFormed } from './util.js';
 
 /**
  * @param {unknown} value
@@ -18,6 +22,7 @@ function encode(value, depth) {
   if (value === null) return 'null';
   switch (typeof value) {
     case 'string':
+      if (!isWellFormed(value)) throw new TypeError('canonicalJson: string contains an unpaired surrogate');
       return JSON.stringify(value);
     case 'boolean':
       return value ? 'true' : 'false';
@@ -35,6 +40,7 @@ function encode(value, depth) {
       const keys = Object.keys(value).sort();
       const parts = [];
       for (const k of keys) {
+        if (!isWellFormed(k)) throw new TypeError('canonicalJson: key contains an unpaired surrogate');
         const v = value[k];
         if (v === undefined) throw new TypeError(`canonicalJson: undefined value at key "${k}"`);
         parts.push(JSON.stringify(k) + ':' + encode(v, depth + 1));
