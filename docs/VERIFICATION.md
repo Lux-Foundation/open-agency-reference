@@ -35,7 +35,10 @@ After **every** transition, eight invariants are checked:
 | I7 | Erased evidence text is absent from the export |
 | I8 | Export followed by import (with the expected head) reproduces the identical derived state |
 
-**Results** (regenerate with `node scripts/model-check.mjs <depth> --write`):
+**Results** (regenerate with `node scripts/model-check.mjs <depth> --write`). Depths 4 and 5 were
+run again for rc.6 (depth 4 by the engine check under Node.js and JavaScriptCore, depth 5 by the
+release evidence suite) with identical figures. The depth-6 row was recorded for rc.3 and was not
+re-run for rc.6; the library and this script are unchanged since rc.3.
 
 | Depth | Distinct states | Transitions checked | Refused transitions | Violations |
 |------:|----------------:|--------------------:|--------------------:|-----------:|

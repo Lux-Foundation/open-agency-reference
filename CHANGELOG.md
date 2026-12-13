@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (documentation only; after the v0.1.0-rc.6 tag)
+
+- **Evidence reporting reconciled with the rc.6 logs.** The README, evaluation report,
+  compatibility and verification documents now separate three kinds of result:
+  - checks run for rc.6: the 19-check release evidence suite on Node.js 26.14.0, including the
+    depth-5 model check and the JavaScriptCore engine check, and the test suite on Node.js 20,
+    22 and 24;
+  - results carried forward from earlier releases: the depth-6 model check from rc.3, and the
+    depth-4 model-check column for Node.js 20, 22 and 24;
+  - checks never run.
+- The README's "Everything above" row is replaced by an accurate description of the evidence
+  suite, which runs the model check at depth 5, not depth 6.
+- No code, tag or release asset changed.
+
 ## 0.1.0-rc.6
 
 Presentation and accuracy release. The library code (`src/`) is unchanged since rc.3.

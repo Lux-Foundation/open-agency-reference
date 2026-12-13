@@ -203,23 +203,29 @@ node scripts/build-standalone.mjs     # or build the single file yourself: dist/
 
 ## Evidence
 
-Every result below can be reproduced from source with the commands shown. The numbers are for
-this release candidate.
+Every result below can be reproduced from source with the commands shown. Unless marked
+otherwise, each was produced for rc.6 by the release evidence suite (last row), run on a clean
+clone of the `v0.1.0-rc.6` tag with Node.js 26.14.0 on macOS. One result is carried forward from
+an earlier release candidate. This is valid because the library code (`src/`) and the
+model-checking script are byte-for-byte unchanged since rc.3; the result is labelled where it
+appears.
 
 | Check | Command | Result |
 |---|---|---|
 | Automated tests (unit, adversarial, regression, interpreter, verification, offline) | `npm test` | 61/61 pass |
 | [Open Agency Benchmark v0.1](bench/README.md), reference implementation | `npm run bench` | 69/69 core cases pass. **44** cases require an action to be refused, each for its expected reason. **25** require a permitted action to succeed, or require history, corrections or scope to be preserved. 6 further cases describe documented limitations, and fail as stated |
 | Same benchmark, naive baseline | `npm run bench` | 12/60 applicable core cases. The 9 others do not apply, because the baseline uses its own export format, keeps no history and has no interpreter. This is a deliberately unprotected **negative control**, used to show that the cases discriminate. It is not a comparison with any real system |
-| Bounded exhaustive state exploration | `node scripts/model-check.mjs 6` (about 2 minutes) | Every sequence of up to 6 operations, drawn from 22, in a small world: 63,363 states, 292,644 transitions, 0 invariant violations. The test suite also runs seeded random walks (40 × 60 steps) |
+| Bounded exhaustive state exploration, depth 5 (run for rc.6) | `node scripts/model-check.mjs 5` (about 20 seconds) | Every sequence of up to 5 operations, drawn from 22, in a small world: 13,302 states, 57,508 transitions, 0 invariant violations. The test suite also runs seeded random walks (40 × 60 steps) |
+| Bounded exhaustive state exploration, depth 6 (**carried forward from rc.3; not re-run for rc.6**) | `node scripts/model-check.mjs 6` (about 2 minutes) | 63,363 states, 292,644 transitions, 0 invariant violations ([recorded result](evaluation/model-check-depth6.json)). It applies to rc.6 because the core and the script are unchanged since rc.3 |
 | Mutation testing (planted bugs) | `node scripts/mutation-test.mjs` | 23/23 non-equivalent mutants detected |
 | Demo self-test in a browser | open the demo with `#selftest` | 12/12 checks, including a blocked network request |
 | Automated accessibility audit (mechanical subset of WCAG 2.2 A/AA; light and dark; 1280 and 320 px wide) | `node scripts/a11y-check.mjs` (needs Chrome) | 0 issues |
-| Cross-engine check | `node scripts/engine/check.js`, also under JavaScriptCore | identical benchmark outcomes |
-| Everything above, with logs | `node scripts/release-evidence.mjs <dir>` (macOS) | writes all logs and a summary to `<dir>` |
+| Cross-engine check | `node scripts/engine/check.js`, and the same file under JavaScriptCore (the engine in Safari) | Run for rc.6 under both engines: benchmark 69/69 and 12/60 with identical case outcomes, a depth-4 model check and random walks, all with 0 violations |
+| Release evidence suite (19 checks, with logs) | `node scripts/release-evidence.mjs <dir>` (macOS; needs Chrome) | Runs, in order:<ul><li>the tests, then the tests again with the network denied, with a control probe showing that the denial works;</li><li>the benchmark, and a check that it reproduces the committed results exactly;</li><li>the **depth-5** model check;</li><li>mutation testing;</li><li>two standalone builds, checked to be identical;</li><li>three command-line checks, including tamper rejection;</li><li>the demo server's security headers;</li><li>the browser self-test, with a network log;</li><li>the accessibility audit;</li><li>the engine check under Node.js and JavaScriptCore.</li></ul>It does not run the depth-6 exploration. For rc.6: 19/19 pass |
 
-Recorded compatibility results: Node.js 20, 22, 24 and 26, and JavaScriptCore, all on macOS
-([docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)). The full method and results are in
+For rc.6, the test suite was also run with the network denied on Node.js 20.20.2, 22.24.0 and
+24.24.0: 61/61 each, with identical benchmark outcomes. What was run, and for which release, is
+listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). The full method and results are in
 [evaluation/EVALUATION_REPORT.md](evaluation/EVALUATION_REPORT.md).
 
 ### What this evidence does and does not show

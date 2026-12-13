@@ -1,9 +1,18 @@
 # Evaluation report: release candidate 0.1.0-rc.6
 
-The library code (`src/`) is unchanged from rc.3, so all library results apply unchanged. rc.6
-changes the documentation, the demo's wording and layout, and package metadata; the demo self-test
-and accessibility audit were re-run on it. rc.4 changed the demo's styles (two accessibility
-fixes), the test runner, the documentation and the evaluation tooling.
+The library code (`src/`) and the model-checking script are unchanged from rc.3. rc.6 changes the
+documentation, the demo's wording and layout, and package metadata. **Run for rc.6:**
+- the 19-check release evidence suite, on a clean clone of the tag with Node.js 26.14.0. It covers
+  the tests, the network-denied tests, the benchmark, the **depth-5** model check, mutation
+  testing, the builds, the command-line checks, the browser self-test, the accessibility audit, and
+  the engine check under Node.js and JavaScriptCore. All 19 passed;
+- the test suite on Node.js 20, 22 and 24, with the network denied.
+
+**Carried forward, not re-run:** the depth-6 model check (recorded for rc.3, below).
+**Not run for any release:** see section 7.
+
+Earlier history: rc.4 changed the demo's styles (two accessibility fixes), the test runner, the
+documentation and the evaluation tooling.
 
 ## Summary
 
@@ -12,7 +21,8 @@ fixes), the test runner, the documentation and the evaluation tooling.
 | Automated tests (`npm test`) | 61/61 pass on Node.js 20, 22, 24 and 26, also with the network denied at the operating-system level | evidence package¹; section 7 |
 | Open Agency Benchmark v0.1, reference implementation | **69/69** core cases: 44 require a refusal, each checked for its expected reason; 25 require a permitted action to succeed or state to be preserved. 0/6 known-limitation cases pass, as documented | [benchmark-results.md](benchmark-results.md) |
 | Open Agency Benchmark v0.1, naive baseline (negative control) | 12/60 applicable core cases. 9 core cases do not apply: they need this project's export format, a history array or a built-in interpreter | [benchmark-results.md](benchmark-results.md) |
-| Bounded exhaustive state exploration, depth 6 | 63,363 distinct states, 292,644 transitions, **0 invariant violations** | [model-check-depth6.json](model-check-depth6.json) |
+| Bounded exhaustive state exploration, depth 5 (run for rc.6) | 13,302 distinct states, 57,508 transitions, **0 invariant violations** | evidence package¹ |
+| Bounded exhaustive state exploration, depth 6 (recorded for rc.3; core unchanged; not re-run for rc.6) | 63,363 distinct states, 292,644 transitions, **0 invariant violations** | [model-check-depth6.json](model-check-depth6.json) |
 | Seeded random walks (in test suite) | 40 × 60 steps, 0 violations | `tests/verification.test.js` |
 | Mutation testing | **23/23** non-equivalent injected bugs detected | [mutation-results.json](mutation-results.json) |
 | Browser self-test of the single-file demo (headless Chrome, network routed nowhere) | 12/12 checks pass, including a reported Content-Security-Policy violation for a deliberate request; no page-originated network request | evidence package¹ |
@@ -261,7 +271,8 @@ node scripts/model-check.mjs 6 --write    # about 2–3 minutes; regenerates mod
 node scripts/mutation-test.mjs --write    # about 2 minutes; regenerates mutation-results.json
 node scripts/a11y-check.mjs               # accessibility audit (needs Chrome)
 node scripts/engine/check.js              # cross-engine check; also: jsc -m scripts/engine/check.js
-node scripts/release-evidence.mjs         # all of the above plus CLI, server and browser checks
+node scripts/release-evidence.mjs <dir>   # 19-check suite with logs: the above, but model check at
+                                          # depth 5 and without --write; plus CLI, server and browser checks
 ```
 
 All results are deterministic: fixed clocks and seeds, and no randomness in the library.

@@ -7,18 +7,28 @@ optional.
 
 ## Tested
 
-All checks below were run for release candidates 0.1.0-rc.4 and 0.1.0-rc.5 on macOS 26.7 (Apple silicon, arm64).
-The Node.js builds are the official ones from nodejs.org, each checked against its published
-SHA-256 sum.
+All checks below were run on macOS 26.7 (Apple silicon, arm64). The Node.js builds are the
+official ones from nodejs.org, each checked against its published SHA-256 sum. The table shows
+which checks were run again for rc.6, and which results are from rc.4 and rc.5.
 
 | Runtime | Test suite (61 tests) | Benchmark | Model check depth 4 + random walks |
 |---|---|---|---|
-| Node.js 20.20.2 | pass, network denied | 69/69 and 12/60, identical outcomes | 0 violations |
-| Node.js 22.24.0 | pass, network denied | 69/69 and 12/60, identical outcomes | 0 violations |
-| Node.js 24.24.0 | pass, network denied | 69/69 and 12/60, identical outcomes | 0 violations |
-| Node.js 26.14.0 | pass, network denied | 69/69 and 12/60, identical outcomes | 0 violations |
-| JavaScriptCore (the engine in Safari), macOS command-line shell | not applicable (the tests use Node's test runner) | 69/69 and 12/60, identical outcomes | 0 violations |
-| Google Chrome 158 (headless) | demo self-test 12/12; accessibility audit 0 issues | — | — |
+| Node.js 20.20.2 | pass, network denied (rc.4, rc.5, **rc.6**) | 69/69 and 12/60, identical outcomes (rc.4, rc.5, **rc.6**) | 0 violations (rc.4, rc.5; not recorded for rc.6) |
+| Node.js 22.24.0 | pass, network denied (rc.4, rc.5, **rc.6**) | 69/69 and 12/60, identical outcomes (rc.4, rc.5, **rc.6**) | 0 violations (rc.4, rc.5; not recorded for rc.6) |
+| Node.js 24.24.0 | pass, network denied (rc.4, rc.5, **rc.6**) | 69/69 and 12/60, identical outcomes (rc.4, rc.5, **rc.6**) | 0 violations (rc.4, rc.5; not recorded for rc.6) |
+| Node.js 26.14.0: full release evidence suite, including the depth-5 model check | pass, network denied (rc.4, rc.5, **rc.6**) | 69/69 and 12/60, reproduces committed results (rc.4, rc.5, **rc.6**) | 0 violations (rc.4, rc.5, **rc.6**) |
+| JavaScriptCore (the engine in Safari), macOS command-line shell | not applicable (the tests use Node's test runner) | 69/69 and 12/60, identical outcomes (rc.4, rc.5, **rc.6**) | 0 violations (rc.4, rc.5, **rc.6**) |
+| Google Chrome 158 (headless) | demo self-test 12/12; accessibility audit 0 issues (rc.4, rc.5, **rc.6**) | — | — |
+
+The rc.6 rows for Node.js 20, 22 and 24 come from running the test suite and the engine check on a
+clean clone of the tag. Only the test totals and the benchmark outcome digests were recorded, so
+the depth-4 model-check column for those versions is carried forward from rc.4 and rc.5. The
+library code is unchanged since rc.3.
+
+**Not tested for any release:**
+- Safari's or Firefox's user interface (macOS's Safari automation was not enabled);
+- Linux and Windows;
+- assistive technologies.
 
 "Identical outcomes" means that the outcome of every benchmark case matches the Node.js 26 run.
 The comparison uses a digest of all the outcomes. To reproduce:
