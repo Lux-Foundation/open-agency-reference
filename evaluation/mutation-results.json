@@ -1,0 +1,152 @@
+{
+  "node": "v26.14.0",
+  "killed": 15,
+  "nonEquivalent": 15,
+  "total": 16,
+  "results": [
+    {
+      "id": "M01",
+      "file": "src/policy.js",
+      "description": "actor role checks disabled",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M02",
+      "file": "src/policy.js",
+      "description": "participant identity not checked",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": false,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M03",
+      "file": "src/sharing.js",
+      "description": "revocation ignored",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M04",
+      "file": "src/sharing.js",
+      "description": "expiry ignored",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M05",
+      "file": "src/sharing.js",
+      "description": "EQUIVALENT (expected to survive): explicit unreviewed-claim exclusion removed; consent-scope validation already forbids the \"proposed\" status",
+      "equivalent": true,
+      "killedByTests": false,
+      "killedByBenchmark": false,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M06",
+      "file": "src/sharing.js",
+      "description": "consent status scope ignored",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M07",
+      "file": "src/sharing.js",
+      "description": "boundaries ignored when sharing",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M08",
+      "file": "src/policy.js",
+      "description": "quotes not checked against evidence",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M09",
+      "file": "src/policy.js",
+      "description": "re-assertion of disputed statements allowed",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M10",
+      "file": "src/policy.js",
+      "description": "correction overwrites history",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M11",
+      "file": "src/policy.js",
+      "description": "high confidence allowed despite contradiction",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M12",
+      "file": "src/policy.js",
+      "description": "imported disclosures not re-checked against consent",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M13",
+      "file": "src/vault.js",
+      "description": "erasure keeps the text and exports it (both safeguards removed)",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": true
+    },
+    {
+      "id": "M14",
+      "file": "src/vault.js",
+      "description": "refused attempts not logged",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M15",
+      "file": "src/vault.js",
+      "description": "import does not hash-check evidence text",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": false,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M16",
+      "file": "src/policy.js",
+      "description": "contradiction without stated uncertainty allowed",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": true,
+      "killedByModelCheck": false
+    }
+  ]
+}

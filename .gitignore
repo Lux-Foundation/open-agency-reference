@@ -1,0 +1,7 @@
+# build output (reproducible with: node scripts/build-standalone.mjs)
+dist/
+# locally staged release candidate artifacts
+release/
+node_modules/
+.DS_Store
+*.log

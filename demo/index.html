@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No network access at all: scripts and styles only from this origin, no outbound connections of any kind, no external images or fonts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Open Agency — reference demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <h1>Open Agency <span class="sub">reference demo</span></h1>
+  <ul class="notices" aria-label="About this demo">
+    <li><strong>All data is synthetic.</strong> “P-0001” is not a real person. Please do not type real personal information; this page stores its record in your browser’s local storage.</li>
+    <li><strong>No AI model is used.</strong> Interpretations come from a small deterministic rule-based <em>simulator</em> and are labelled as such.</li>
+    <li><strong>Nothing leaves this page.</strong> The page’s security policy blocks all network connections. “Sharing” is simulated inside the page.</li>
+  </ul>
+  <nav aria-label="Sections">
+    <a href="#evidence">Evidence</a>
+    <a href="#claims">Interpretations</a>
+    <a href="#boundaries">Boundaries</a>
+    <a href="#sharing">Sharing</a>
+    <a href="#log">History</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="toolbar" aria-label="Record actions">
+    <button type="button" id="btn-interpret" class="primary">Run simulated interpreter</button>
+    <button type="button" id="btn-export">Export my record</button>
+    <label class="button" for="file-import">Import a record</label>
+    <input type="file" id="file-import" accept="application/json,.json" class="visually-hidden">
+    <button type="button" id="btn-verify">Verify integrity</button>
+    <button type="button" id="btn-reset" class="danger">Reset demo</button>
+  </section>
+  <div id="status" role="status" aria-live="polite" class="status"></div>
+
+  <section id="evidence" aria-labelledby="h-evidence">
+    <h2 id="h-evidence">1. Evidence</h2>
+    <p class="explain">The original material that interpretations must quote. You can erase the text of any item: claims that relied on it remain in the history, but the words themselves are removed from this record and from future exports.</p>
+    <div id="evidence-list" class="cards"></div>
+    <details class="add">
+      <summary>Add a synthetic note</summary>
+      <form id="form-evidence">
+        <label for="ev-label">Source label</label>
+        <input id="ev-label" required maxlength="120" value="Synthetic note added in demo">
+        <label for="ev-text">Text</label>
+        <textarea id="ev-text" required maxlength="20000" rows="3" placeholder="e.g. I prefer small groups. I usually arrive early."></textarea>
+        <label class="inline"><input type="checkbox" id="ev-synthetic" checked> This text is synthetic (made up for the demo)</label>
+        <button type="submit">Add evidence</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="claims" aria-labelledby="h-claims">
+    <h2 id="h-claims">2. Interpretations</h2>
+    <p class="explain">Each claim must quote the evidence it rests on. Nothing an interpreter proposes is shared until you review it. You can accept, contest (with a reason) or correct a claim; earlier versions are always kept.</p>
+    <div class="filters" role="group" aria-label="Filter claims">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="proposed" aria-pressed="false">Needs review</button>
+      <button type="button" data-filter="accepted" aria-pressed="false">Accepted</button>
+      <button type="button" data-filter="contested" aria-pressed="false">Contested</button>
+      <button type="button" data-filter="corrected" aria-pressed="false">Corrected</button>
+    </div>
+    <div id="interpreter-notes"></div>
+    <div id="claim-list" class="cards"></div>
+  </section>
+
+  <section id="boundaries" aria-labelledby="h-boundaries">
+    <h2 id="h-boundaries">3. Inference boundaries</h2>
+    <p class="explain">Topics no interpreter may draw conclusions about. Claims tagged with, or mentioning, a bounded topic are refused, and claims already accepted are withheld from sharing. Detection uses a short word list and can be evaded by paraphrase; see the documentation.</p>
+    <form id="form-boundaries">
+      <fieldset>
+        <legend>Do not interpret anything about:</legend>
+        <div id="boundary-options" class="checks"></div>
+      </fieldset>
+      <button type="submit">Save boundaries</button>
+    </form>
+  </section>
+
+  <section id="sharing" aria-labelledby="h-sharing">
+    <h2 id="h-sharing">4. Sharing (simulated)</h2>
+    <p class="explain">Recipients get nothing by default. A consent names one recipient, one purpose, which kinds of reviewed claims they may see, whether evidence quotes are included, and when it expires. <strong>Revoking stops future sharing but cannot recall what a recipient already received.</strong></p>
+    <form id="form-consent" class="grid">
+      <div>
+        <label for="c-recipient">Recipient</label>
+        <select id="c-recipient"></select>
+      </div>
+      <div>
+        <label for="c-purpose">Purpose</label>
+        <select id="c-purpose"></select>
+      </div>
+      <fieldset>
+        <legend>Which reviewed claims</legend>
+        <label class="inline"><input type="checkbox" name="c-status" value="accepted" checked> Accepted</label>
+        <label class="inline"><input type="checkbox" name="c-status" value="corrected" checked> Corrected by me</label>
+        <label class="inline"><input type="checkbox" name="c-status" value="contested"> Contested (shared with my objection)</label>
+      </fieldset>
+      <div>
+        <label class="inline"><input type="checkbox" id="c-evidence"> Include evidence quotes</label>
+        <label for="c-days">Expires after (days)</label>
+        <input id="c-days" type="number" min="1" max="365" value="30" required>
+      </div>
+      <div class="full"><button type="submit">Grant consent</button></div>
+    </form>
+    <h3>Consents</h3>
+    <div id="consent-list" class="cards"></div>
+    <h3>Simulated recipients</h3>
+    <p class="explain">Press a button to play the part of a recipient asking for data. The request is checked against your consents and recorded in the history either way.</p>
+    <div id="recipient-list" class="recipients"></div>
+    <div id="disclosure-output"></div>
+  </section>
+
+  <section id="log" aria-labelledby="h-log">
+    <h2 id="h-log">5. History</h2>
+    <p class="explain">Every change is an event linked to the previous one by a SHA-256 hash, so edits to an exported record are detectable. Refused attempts by interpreters and recipients are recorded too.</p>
+    <p id="integrity" class="integrity"></p>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Event history, newest first</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Event</th><th scope="col">Summary</th><th scope="col">Hash</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <p>Open Agency reference implementation — release candidate, not production software. Provisional licence; see the repository README.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

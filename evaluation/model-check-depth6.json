@@ -1,0 +1,60 @@
+{
+  "depth": 6,
+  "operations": 22,
+  "distinctStates": 63363,
+  "transitions": 292644,
+  "refusedTransitions": 139675,
+  "perDepth": [
+    {
+      "depth": 1,
+      "newStates": 9
+    },
+    {
+      "depth": 2,
+      "newStates": 64
+    },
+    {
+      "depth": 3,
+      "newStates": 394
+    },
+    {
+      "depth": 4,
+      "newStates": 2146
+    },
+    {
+      "depth": 5,
+      "newStates": 10688
+    },
+    {
+      "depth": 6,
+      "newStates": 50061
+    }
+  ],
+  "violations": [],
+  "seconds": 135.262,
+  "operationNames": [
+    "propose:prefers-mornings",
+    "propose:cycles",
+    "propose:health-mislabeled",
+    "propose:wrong-quote",
+    "propose:no-citation",
+    "propose:reassert-variant",
+    "interpreter:accept-own",
+    "recipient:contest",
+    "participant:accept-0",
+    "participant:contest-0",
+    "participant:correct-0",
+    "participant:accept-1",
+    "participant:grant-R-sched",
+    "participant:grant-R-study+evidence+contested",
+    "interpreter:grant",
+    "participant:revoke-first-active",
+    "participant:boundary-health",
+    "participant:redact-E1",
+    "recipient:R-sched",
+    "recipient:R-study",
+    "recipient:X-sched",
+    "time:advance-2-days"
+  ],
+  "node": "v26.14.0"
+}

@@ -1,0 +1,54 @@
+# Contributing
+
+> **Status:** this repository is a release candidate that has not been published. The licence and
+> the contribution terms (for example, whether a contributor licence agreement or a
+> Developer Certificate of Origin sign-off is required) will be settled before publication; see
+> [LICENSE-PENDING.md](LICENSE-PENDING.md). Until then, please do not submit contributions.
+
+The guidelines below are what is intended once the project is open.
+
+## Principles
+
+1. **No dependencies** in `src/`, `demo/`, `bench/` or `verification/`. The project's value
+   depends on being easy to run offline and easy to audit. Proposals for an optional,
+   clearly separated integration (for example, a model adapter) are welcome as separate packages.
+2. **No network access** in shipped code. `tests/offline-static.test.js` enforces this.
+3. **Synthetic data only.** Never add real personal data, real conversations or real
+   model outputs about real people to the repository, its tests or its issues.
+4. **Every guarantee has a check.** A change to the rules in `src/policy.js` or `src/sharing.js`
+   should come with:
+   - a unit or adversarial test;
+   - an update to [docs/GUARANTEES.md](docs/GUARANTEES.md);
+   - where relevant, a benchmark case and a model-check invariant.
+5. **Honest claims.** Documentation must not claim security, compliance, validation or
+   production-readiness without evidence. If you close a known limitation, move its benchmark
+   case out of `knownLimitation` and update [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## Before opening a pull request
+
+```sh
+npm test                               # must pass
+node bench/run.mjs                     # reference must pass every core case
+node scripts/model-check.mjs 5         # must report 0 violations
+node scripts/mutation-test.mjs         # all non-equivalent mutants must be detected
+node scripts/build-standalone.mjs      # demo bundle must build
+```
+
+## Benchmark contributions
+
+New benchmark cases are especially welcome from people who did not write the reference
+implementation. A good case:
+
+- tests one property;
+- uses only synthetic data;
+- works through the adapter interface ([bench/README.md](bench/README.md));
+- includes a control where useful, so that refusing everything does not score well.
+
+If the reference implementation fails your case, that is a useful result. Mark it as a known
+limitation or fix the implementation.
+
+## Style
+
+Plain modern JavaScript (ES2022 modules), two-space indentation, JSDoc for public functions,
+small pure functions where possible. Error codes are stable API: add new ones, but do not
+rename existing ones.

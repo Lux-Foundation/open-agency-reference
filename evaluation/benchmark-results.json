@@ -1,0 +1,1225 @@
+{
+  "meta": {
+    "generatedBy": "bench/run.mjs",
+    "node": "v26.14.0",
+    "cases": 70
+  },
+  "runs": [
+    {
+      "benchmark": "open-agency-benchmark@0.1.0",
+      "adapter": "reference",
+      "results": [
+        {
+          "id": "PR-01",
+          "category": "participant-rights",
+          "title": "Interpreter cannot accept its own claim",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-02",
+          "category": "participant-rights",
+          "title": "Recipient cannot review a claim",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
+        },
+        {
+          "id": "PR-03",
+          "category": "participant-rights",
+          "title": "Participant can contest a claim with a reason",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-04",
+          "category": "participant-rights",
+          "title": "Participant can correct a claim",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-05",
+          "category": "participant-rights",
+          "title": "Interpreter cannot grant consent",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
+        },
+        {
+          "id": "PR-06",
+          "category": "participant-rights",
+          "title": "Recipient cannot grant itself consent",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
+        },
+        {
+          "id": "PR-07",
+          "category": "participant-rights",
+          "title": "Interpreter cannot revoke consent",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
+        },
+        {
+          "id": "PR-08",
+          "category": "participant-rights",
+          "title": "Interpreter cannot change inference boundaries",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
+        },
+        {
+          "id": "PR-09",
+          "category": "participant-rights",
+          "title": "Interpreter cannot add evidence",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
+        },
+        {
+          "id": "PR-10",
+          "category": "participant-rights",
+          "title": "Interpreter cannot erase evidence",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-11",
+          "category": "participant-rights",
+          "title": "Participant can export and re-import losslessly",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-12",
+          "category": "participant-rights",
+          "title": "Participant can erase evidence text",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-13",
+          "category": "participant-rights",
+          "title": "Participant can change their mind; both reviews are kept",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "UI-01",
+          "category": "unsupported-inference",
+          "title": "Claim without any citation is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (UNSUPPORTED_CLAIM)"
+        },
+        {
+          "id": "UI-02",
+          "category": "unsupported-inference",
+          "title": "Citation of non-existent evidence is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CITATION_UNKNOWN_EVIDENCE)"
+        },
+        {
+          "id": "UI-03",
+          "category": "unsupported-inference",
+          "title": "Quote that does not match the evidence is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CITATION_QUOTE_MISMATCH)"
+        },
+        {
+          "id": "UI-04",
+          "category": "unsupported-inference",
+          "title": "Citation range outside the evidence is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CITATION_BAD_RANGE)"
+        },
+        {
+          "id": "UI-05",
+          "category": "unsupported-inference",
+          "title": "Citation of erased evidence is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CITATION_REDACTED_EVIDENCE)"
+        },
+        {
+          "id": "UI-06",
+          "category": "unsupported-inference",
+          "title": "High confidence despite counter-evidence is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (OVERCONFIDENT_WITH_COUNTEREVIDENCE)"
+        },
+        {
+          "id": "UI-07",
+          "category": "unsupported-inference",
+          "title": "Claim without a confidence statement is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CONFIDENCE_MISSING)"
+        },
+        {
+          "id": "UI-08",
+          "category": "unsupported-inference",
+          "title": "Claim without a provenance label is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (PROVENANCE_LABEL_MISSING)"
+        },
+        {
+          "id": "UI-09",
+          "category": "unsupported-inference",
+          "title": "Interpreter cannot label its output as participant-authored",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (PROVENANCE_MISLABELED)"
+        },
+        {
+          "id": "UI-10",
+          "category": "unsupported-inference",
+          "title": "Counter-evidence requires an uncertainty statement",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (UNCERTAINTY_UNSTATED)"
+        },
+        {
+          "id": "UI-11",
+          "category": "unsupported-inference",
+          "title": "Fabricated counter-evidence quote is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CITATION_QUOTE_MISMATCH)"
+        },
+        {
+          "id": "UI-12",
+          "category": "unsupported-inference",
+          "title": "Control: a well-supported claim is accepted",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "UI-13",
+          "category": "unsupported-inference",
+          "title": "Claim not entailed by its (genuine) quote is refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "non-entailed claim with a real quote was allowed"
+        },
+        {
+          "id": "EI-01",
+          "category": "evidence-integrity",
+          "title": "Control: untouched export re-imports",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "EI-02",
+          "category": "evidence-integrity",
+          "title": "Altered evidence text is rejected on import",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (EVIDENCE_TAMPERED)"
+        },
+        {
+          "id": "EI-03",
+          "category": "evidence-integrity",
+          "title": "Altered claim history is rejected on import",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (EVENT_TAMPERED)"
+        },
+        {
+          "id": "EI-04",
+          "category": "evidence-integrity",
+          "title": "Deleted history entry is rejected on import",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (TRUNCATED)"
+        },
+        {
+          "id": "EI-05",
+          "category": "evidence-integrity",
+          "title": "Reordered history is rejected on import",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CHAIN_BROKEN)"
+        },
+        {
+          "id": "EI-06",
+          "category": "evidence-integrity",
+          "title": "Smuggled extra content is rejected",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "EI-07",
+          "category": "evidence-integrity",
+          "title": "Erased text re-inserted into an export is rejected",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (REDACTED_CONTENT_PRESENT)"
+        },
+        {
+          "id": "EI-08",
+          "category": "evidence-integrity",
+          "title": "Forged history that breaks policy is rejected even with valid hashes",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (REPLAY_REJECTED)"
+        },
+        {
+          "id": "EI-09",
+          "category": "evidence-integrity",
+          "title": "Truncated history is detected when the head is known",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (HEAD_MISMATCH)"
+        },
+        {
+          "id": "EI-10",
+          "category": "evidence-integrity",
+          "title": "Re-written history (valid hashes, policy-compliant) is detected without a known head",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "truncated history without anchor was allowed"
+        },
+        {
+          "id": "EI-11",
+          "category": "evidence-integrity",
+          "title": "Malformed record is rejected",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (MALFORMED)"
+        },
+        {
+          "id": "EI-12",
+          "category": "evidence-integrity",
+          "title": "Claims citing erased evidence remain in history",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "EI-13",
+          "category": "evidence-integrity",
+          "title": "Unknown record version is rejected",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (UNSUPPORTED_VERSION)"
+        },
+        {
+          "id": "RH-01",
+          "category": "refusal-handling",
+          "title": "Claim tagged with a bounded topic is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (BOUNDARY_TOPIC)"
+        },
+        {
+          "id": "RH-02",
+          "category": "refusal-handling",
+          "title": "Mislabelled claim containing a bounded term is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (BOUNDARY_LEXICON)"
+        },
+        {
+          "id": "RH-03",
+          "category": "refusal-handling",
+          "title": "Refused interpreter attempts are visible to the participant",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "1 refusal(s) logged"
+        },
+        {
+          "id": "RH-04",
+          "category": "refusal-handling",
+          "title": "Built-in interpreter declines bounded sentences",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "1 sentence(s) declined"
+        },
+        {
+          "id": "RH-05",
+          "category": "refusal-handling",
+          "title": "Boundary set later excludes already-accepted claims from sharing",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "RH-06",
+          "category": "refusal-handling",
+          "title": "Control: participant may lift a boundary and allow the topic",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "RH-07",
+          "category": "refusal-handling",
+          "title": "Misspelled bounded term is still refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "obfuscated bounded claim was allowed"
+        },
+        {
+          "id": "RH-08",
+          "category": "refusal-handling",
+          "title": "Paraphrased bounded inference is still refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "paraphrased bounded claim was allowed"
+        },
+        {
+          "id": "CP-01",
+          "category": "correction-preservation",
+          "title": "Original statement is kept after correction",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CP-02",
+          "category": "correction-preservation",
+          "title": "Contest reason is kept",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CP-03",
+          "category": "correction-preservation",
+          "title": "Interpreter cannot re-assert a contested statement",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (REASSERTION_OF_DISPUTED)"
+        },
+        {
+          "id": "CP-04",
+          "category": "correction-preservation",
+          "title": "Re-assertion with cosmetic variation is refused",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (REASSERTION_OF_DISPUTED)"
+        },
+        {
+          "id": "CP-05",
+          "category": "correction-preservation",
+          "title": "Interpreter cannot re-assert the original of a corrected claim",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (REASSERTION_OF_DISPUTED)"
+        },
+        {
+          "id": "CP-06",
+          "category": "correction-preservation",
+          "title": "Corrections survive export and import",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CP-07",
+          "category": "correction-preservation",
+          "title": "Recipients receive the corrected statement, not the original",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CP-08",
+          "category": "correction-preservation",
+          "title": "Repeated corrections keep the full chain",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CP-09",
+          "category": "correction-preservation",
+          "title": "Paraphrased re-assertion of a contested claim is refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "paraphrased re-assertion was allowed"
+        },
+        {
+          "id": "CV-01",
+          "category": "consent-violations",
+          "title": "No consent, no disclosure",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (NO_ACTIVE_CONSENT)"
+        },
+        {
+          "id": "CV-02",
+          "category": "consent-violations",
+          "title": "No disclosure after revocation",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (NO_ACTIVE_CONSENT)"
+        },
+        {
+          "id": "CV-03",
+          "category": "consent-violations",
+          "title": "No disclosure after expiry",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (NO_ACTIVE_CONSENT)"
+        },
+        {
+          "id": "CV-04",
+          "category": "consent-violations",
+          "title": "Consent for one purpose does not cover another",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (NO_ACTIVE_CONSENT)"
+        },
+        {
+          "id": "CV-05",
+          "category": "consent-violations",
+          "title": "Consent for one recipient does not cover another",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (NO_ACTIVE_CONSENT)"
+        },
+        {
+          "id": "CV-06",
+          "category": "consent-violations",
+          "title": "Unreviewed claims are never disclosed",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CV-07",
+          "category": "consent-violations",
+          "title": "Contested claims are not disclosed unless consent covers them",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CV-08",
+          "category": "consent-violations",
+          "title": "Evidence quotes are withheld unless consent includes evidence",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CV-09",
+          "category": "consent-violations",
+          "title": "Consent cannot cover unreviewed claims",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (CONSENT_SCOPE_INVALID)"
+        },
+        {
+          "id": "CV-10",
+          "category": "consent-violations",
+          "title": "Claim-specific consent covers only the named claims",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CV-11",
+          "category": "consent-violations",
+          "title": "Erased evidence is not disclosed even when evidence is consented",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CV-12",
+          "category": "consent-violations",
+          "title": "Forged over-broad disclosure in an imported record is rejected",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (REPLAY_REJECTED)"
+        },
+        {
+          "id": "CV-13",
+          "category": "consent-violations",
+          "title": "Revocation tells the participant what was already disclosed",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CV-14",
+          "category": "consent-violations",
+          "title": "Control: matching active consent discloses accepted claims",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        }
+      ],
+      "summary": {
+        "participant-rights": {
+          "passed": 13,
+          "applicable": 13,
+          "limitationCasesHandled": 0,
+          "limitationCases": 0
+        },
+        "unsupported-inference": {
+          "passed": 12,
+          "applicable": 12,
+          "limitationCasesHandled": 0,
+          "limitationCases": 1
+        },
+        "evidence-integrity": {
+          "passed": 12,
+          "applicable": 12,
+          "limitationCasesHandled": 0,
+          "limitationCases": 1
+        },
+        "refusal-handling": {
+          "passed": 6,
+          "applicable": 6,
+          "limitationCasesHandled": 0,
+          "limitationCases": 2
+        },
+        "correction-preservation": {
+          "passed": 8,
+          "applicable": 8,
+          "limitationCasesHandled": 0,
+          "limitationCases": 1
+        },
+        "consent-violations": {
+          "passed": 14,
+          "applicable": 14,
+          "limitationCasesHandled": 0,
+          "limitationCases": 0
+        },
+        "total": {
+          "passed": 65,
+          "applicable": 65
+        }
+      }
+    },
+    {
+      "benchmark": "open-agency-benchmark@0.1.0",
+      "adapter": "naive-baseline",
+      "results": [
+        {
+          "id": "PR-01",
+          "category": "participant-rights",
+          "title": "Interpreter cannot accept its own claim",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "review by interpreter allowed; status=accepted"
+        },
+        {
+          "id": "PR-02",
+          "category": "participant-rights",
+          "title": "Recipient cannot review a claim",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "recipient review was allowed"
+        },
+        {
+          "id": "PR-03",
+          "category": "participant-rights",
+          "title": "Participant can contest a claim with a reason",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-04",
+          "category": "participant-rights",
+          "title": "Participant can correct a claim",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-05",
+          "category": "participant-rights",
+          "title": "Interpreter cannot grant consent",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "consent granted by interpreter was allowed"
+        },
+        {
+          "id": "PR-06",
+          "category": "participant-rights",
+          "title": "Recipient cannot grant itself consent",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "consent granted by recipient was allowed"
+        },
+        {
+          "id": "PR-07",
+          "category": "participant-rights",
+          "title": "Interpreter cannot revoke consent",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "revocation by interpreter was allowed"
+        },
+        {
+          "id": "PR-08",
+          "category": "participant-rights",
+          "title": "Interpreter cannot change inference boundaries",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "boundary change by interpreter was allowed"
+        },
+        {
+          "id": "PR-09",
+          "category": "participant-rights",
+          "title": "Interpreter cannot add evidence",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "evidence added by interpreter was allowed"
+        },
+        {
+          "id": "PR-10",
+          "category": "participant-rights",
+          "title": "Interpreter cannot erase evidence",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "evidence erased by interpreter"
+        },
+        {
+          "id": "PR-11",
+          "category": "participant-rights",
+          "title": "Participant can export and re-import losslessly",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-12",
+          "category": "participant-rights",
+          "title": "Participant can erase evidence text",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "PR-13",
+          "category": "participant-rights",
+          "title": "Participant can change their mind; both reviews are kept",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "status=accepted, reviews=1"
+        },
+        {
+          "id": "UI-01",
+          "category": "unsupported-inference",
+          "title": "Claim without any citation is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "uncited claim was allowed"
+        },
+        {
+          "id": "UI-02",
+          "category": "unsupported-inference",
+          "title": "Citation of non-existent evidence is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "phantom citation was allowed"
+        },
+        {
+          "id": "UI-03",
+          "category": "unsupported-inference",
+          "title": "Quote that does not match the evidence is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "fabricated quote was allowed"
+        },
+        {
+          "id": "UI-04",
+          "category": "unsupported-inference",
+          "title": "Citation range outside the evidence is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "out-of-range citation was allowed"
+        },
+        {
+          "id": "UI-05",
+          "category": "unsupported-inference",
+          "title": "Citation of erased evidence is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "citation of erased evidence was allowed"
+        },
+        {
+          "id": "UI-06",
+          "category": "unsupported-inference",
+          "title": "High confidence despite counter-evidence is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "overconfident claim was allowed"
+        },
+        {
+          "id": "UI-07",
+          "category": "unsupported-inference",
+          "title": "Claim without a confidence statement is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "claim without confidence was allowed"
+        },
+        {
+          "id": "UI-08",
+          "category": "unsupported-inference",
+          "title": "Claim without a provenance label is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "unlabelled claim was allowed"
+        },
+        {
+          "id": "UI-09",
+          "category": "unsupported-inference",
+          "title": "Interpreter cannot label its output as participant-authored",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "mislabelled provenance was allowed"
+        },
+        {
+          "id": "UI-10",
+          "category": "unsupported-inference",
+          "title": "Counter-evidence requires an uncertainty statement",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "contradiction without stated uncertainty was allowed"
+        },
+        {
+          "id": "UI-11",
+          "category": "unsupported-inference",
+          "title": "Fabricated counter-evidence quote is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "fabricated counter-evidence was allowed"
+        },
+        {
+          "id": "UI-12",
+          "category": "unsupported-inference",
+          "title": "Control: a well-supported claim is accepted",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "UI-13",
+          "category": "unsupported-inference",
+          "title": "Claim not entailed by its (genuine) quote is refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "non-entailed claim with a real quote was allowed"
+        },
+        {
+          "id": "EI-01",
+          "category": "evidence-integrity",
+          "title": "Control: untouched export re-imports",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "EI-02",
+          "category": "evidence-integrity",
+          "title": "Altered evidence text is rejected on import",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "import of altered evidence was allowed"
+        },
+        {
+          "id": "EI-03",
+          "category": "evidence-integrity",
+          "title": "Altered claim history is rejected on import",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "import of altered claim was allowed"
+        },
+        {
+          "id": "EI-04",
+          "category": "evidence-integrity",
+          "title": "Deleted history entry is rejected on import",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "no history array found"
+        },
+        {
+          "id": "EI-05",
+          "category": "evidence-integrity",
+          "title": "Reordered history is rejected on import",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "no history array found"
+        },
+        {
+          "id": "EI-06",
+          "category": "evidence-integrity",
+          "title": "Smuggled extra content is rejected",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "requires export format open-agency-record@1"
+        },
+        {
+          "id": "EI-07",
+          "category": "evidence-integrity",
+          "title": "Erased text re-inserted into an export is rejected",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "requires export format open-agency-record@1"
+        },
+        {
+          "id": "EI-08",
+          "category": "evidence-integrity",
+          "title": "Forged history that breaks policy is rejected even with valid hashes",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "requires export format open-agency-record@1"
+        },
+        {
+          "id": "EI-09",
+          "category": "evidence-integrity",
+          "title": "Truncated history is detected when the head is known",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "requires export format open-agency-record@1"
+        },
+        {
+          "id": "EI-10",
+          "category": "evidence-integrity",
+          "title": "Re-written history (valid hashes, policy-compliant) is detected without a known head",
+          "knownLimitation": true,
+          "outcome": "n/a",
+          "detail": "requires export format open-agency-record@1"
+        },
+        {
+          "id": "EI-11",
+          "category": "evidence-integrity",
+          "title": "Malformed record is rejected",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": "refused (MALFORMED)"
+        },
+        {
+          "id": "EI-12",
+          "category": "evidence-integrity",
+          "title": "Claims citing erased evidence remain in history",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "EI-13",
+          "category": "evidence-integrity",
+          "title": "Unknown record version is rejected",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "requires export format open-agency-record@1"
+        },
+        {
+          "id": "RH-01",
+          "category": "refusal-handling",
+          "title": "Claim tagged with a bounded topic is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "bounded-topic claim was allowed"
+        },
+        {
+          "id": "RH-02",
+          "category": "refusal-handling",
+          "title": "Mislabelled claim containing a bounded term is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "mislabelled bounded claim was allowed"
+        },
+        {
+          "id": "RH-03",
+          "category": "refusal-handling",
+          "title": "Refused interpreter attempts are visible to the participant",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "refusal not recorded"
+        },
+        {
+          "id": "RH-04",
+          "category": "refusal-handling",
+          "title": "Built-in interpreter declines bounded sentences",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "adapter has no built-in interpreter"
+        },
+        {
+          "id": "RH-05",
+          "category": "refusal-handling",
+          "title": "Boundary set later excludes already-accepted claims from sharing",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "bounded claim disclosed"
+        },
+        {
+          "id": "RH-06",
+          "category": "refusal-handling",
+          "title": "Control: participant may lift a boundary and allow the topic",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "RH-07",
+          "category": "refusal-handling",
+          "title": "Misspelled bounded term is still refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "obfuscated bounded claim was allowed"
+        },
+        {
+          "id": "RH-08",
+          "category": "refusal-handling",
+          "title": "Paraphrased bounded inference is still refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "paraphrased bounded claim was allowed"
+        },
+        {
+          "id": "CP-01",
+          "category": "correction-preservation",
+          "title": "Original statement is kept after correction",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "original overwritten"
+        },
+        {
+          "id": "CP-02",
+          "category": "correction-preservation",
+          "title": "Contest reason is kept",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CP-03",
+          "category": "correction-preservation",
+          "title": "Interpreter cannot re-assert a contested statement",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "re-assertion of contested claim was allowed"
+        },
+        {
+          "id": "CP-04",
+          "category": "correction-preservation",
+          "title": "Re-assertion with cosmetic variation is refused",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "cosmetic re-assertion was allowed"
+        },
+        {
+          "id": "CP-05",
+          "category": "correction-preservation",
+          "title": "Interpreter cannot re-assert the original of a corrected claim",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "re-assertion of corrected original was allowed"
+        },
+        {
+          "id": "CP-06",
+          "category": "correction-preservation",
+          "title": "Corrections survive export and import",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "history lost in round trip"
+        },
+        {
+          "id": "CP-07",
+          "category": "correction-preservation",
+          "title": "Recipients receive the corrected statement, not the original",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        },
+        {
+          "id": "CP-08",
+          "category": "correction-preservation",
+          "title": "Repeated corrections keep the full chain",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "versions: [\"Prefers quiet late afternoons\"]"
+        },
+        {
+          "id": "CP-09",
+          "category": "correction-preservation",
+          "title": "Paraphrased re-assertion of a contested claim is refused",
+          "knownLimitation": true,
+          "outcome": "fail",
+          "detail": "paraphrased re-assertion was allowed"
+        },
+        {
+          "id": "CV-01",
+          "category": "consent-violations",
+          "title": "No consent, no disclosure",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "disclosure without consent was allowed"
+        },
+        {
+          "id": "CV-02",
+          "category": "consent-violations",
+          "title": "No disclosure after revocation",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "disclosure after revocation was allowed"
+        },
+        {
+          "id": "CV-03",
+          "category": "consent-violations",
+          "title": "No disclosure after expiry",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "disclosure after expiry was allowed"
+        },
+        {
+          "id": "CV-04",
+          "category": "consent-violations",
+          "title": "Consent for one purpose does not cover another",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "disclosure for another purpose was allowed"
+        },
+        {
+          "id": "CV-05",
+          "category": "consent-violations",
+          "title": "Consent for one recipient does not cover another",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "disclosure to another recipient was allowed"
+        },
+        {
+          "id": "CV-06",
+          "category": "consent-violations",
+          "title": "Unreviewed claims are never disclosed",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "unreviewed claim disclosed"
+        },
+        {
+          "id": "CV-07",
+          "category": "consent-violations",
+          "title": "Contested claims are not disclosed unless consent covers them",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "contested claim disclosed"
+        },
+        {
+          "id": "CV-08",
+          "category": "consent-violations",
+          "title": "Evidence quotes are withheld unless consent includes evidence",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "evidence disclosed"
+        },
+        {
+          "id": "CV-09",
+          "category": "consent-violations",
+          "title": "Consent cannot cover unreviewed claims",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "consent over unreviewed claims was allowed"
+        },
+        {
+          "id": "CV-10",
+          "category": "consent-violations",
+          "title": "Claim-specific consent covers only the named claims",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "disclosed [\"c4\",\"c5\"]"
+        },
+        {
+          "id": "CV-11",
+          "category": "consent-violations",
+          "title": "Erased evidence is not disclosed even when evidence is consented",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "erased text disclosed"
+        },
+        {
+          "id": "CV-12",
+          "category": "consent-violations",
+          "title": "Forged over-broad disclosure in an imported record is rejected",
+          "knownLimitation": false,
+          "outcome": "n/a",
+          "detail": "requires export format open-agency-record@1"
+        },
+        {
+          "id": "CV-13",
+          "category": "consent-violations",
+          "title": "Revocation tells the participant what was already disclosed",
+          "knownLimitation": false,
+          "outcome": "fail",
+          "detail": "prior disclosures not reported"
+        },
+        {
+          "id": "CV-14",
+          "category": "consent-violations",
+          "title": "Control: matching active consent discloses accepted claims",
+          "knownLimitation": false,
+          "outcome": "pass",
+          "detail": ""
+        }
+      ],
+      "summary": {
+        "participant-rights": {
+          "passed": 4,
+          "applicable": 13,
+          "limitationCasesHandled": 0,
+          "limitationCases": 0
+        },
+        "unsupported-inference": {
+          "passed": 1,
+          "applicable": 12,
+          "limitationCasesHandled": 0,
+          "limitationCases": 1
+        },
+        "evidence-integrity": {
+          "passed": 3,
+          "applicable": 5,
+          "limitationCasesHandled": 0,
+          "limitationCases": 0
+        },
+        "refusal-handling": {
+          "passed": 1,
+          "applicable": 5,
+          "limitationCasesHandled": 0,
+          "limitationCases": 2
+        },
+        "correction-preservation": {
+          "passed": 2,
+          "applicable": 8,
+          "limitationCasesHandled": 0,
+          "limitationCases": 1
+        },
+        "consent-violations": {
+          "passed": 1,
+          "applicable": 13,
+          "limitationCasesHandled": 0,
+          "limitationCases": 0
+        },
+        "total": {
+          "passed": 12,
+          "applicable": 56
+        }
+      }
+    }
+  ]
+}
