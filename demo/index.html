@@ -6,17 +6,18 @@
 <!-- No network access at all: scripts and styles only from this origin, no outbound connections of any kind, no external images or fonts. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Open Agency — reference demo</title>
+<title>Open Agency demo — participant-controlled evidence and interpretation records</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site">
-  <h1>Open Agency <span class="sub">reference demo</span></h1>
+  <h1>Open Agency <span class="sub">participant-controlled evidence and interpretation records</span></h1>
+  <p class="lede">When a system makes interpretations about a person, that person should be able to see the evidence, challenge the interpretation, keep their corrections and decide what is shared. This page shows those rules working on one synthetic record. You play the participant.</p>
   <ul class="notices" aria-label="About this demo">
     <li><strong>All data is synthetic.</strong> “P-0001” is not a real person. Please do not type real personal information; this page stores its record in your browser’s local storage.</li>
-    <li><strong>No AI model is used.</strong> Interpretations come from a small deterministic rule-based <em>simulator</em> and are labelled as such.</li>
-    <li><strong>Nothing leaves this page.</strong> The page’s security policy blocks all network connections. “Sharing” is simulated inside the page.</li>
+    <li><strong>The interpreter is a deliberately simple demonstration.</strong> It turns a few sentence patterns (“I prefer…”, “I usually…”, “I can’t attend…”, “I want to…”) into proposed statements that quote their source. It is not an AI model and does not understand or assess anyone: the point of this demo is how interpretations are <em>handled</em>, whoever or whatever proposes them.</li>
+    <li><strong>Nothing leaves this page.</strong> The page’s security policy blocks all network connections. Recipients and “sharing” are simulated inside the page.</li>
   </ul>
   <nav aria-label="Sections">
     <a href="#evidence">Evidence</a>
@@ -28,8 +29,23 @@
 </header>
 
 <main id="main">
+  <section id="guide" aria-labelledby="h-guide">
+    <h2 id="h-guide">Try it: seven steps</h2>
+    <p class="explain">P-0001 takes part in community-centre sessions. Two notes say they prefer morning sessions; a message adds that rain makes mornings hard because the bus is unreliable; one note mentions a medication change.</p>
+    <ol class="steps">
+      <li><a href="#evidence">Inspect the evidence.</a> These are the person’s own words, kept unchanged.</li>
+      <li><strong>Press “Run demonstration interpreter”.</strong> Each <a href="#claims">proposed interpretation</a> quotes its source. “Prefers morning sessions” cites two notes, shows the contradicting rainy-day message and is marked low confidence. The medication sentence is not interpreted, because health is a default <a href="#boundaries">boundary</a>.</li>
+      <li><strong>Correct it with your context</strong>: for example “Prefers morning sessions, except when it rains”, with the reason “The bus is unreliable in the rain”. Contest another claim. The original wording stays in the history, and running the interpreter again does not re-propose what you corrected or contested.</li>
+      <li><a href="#sharing">Share for one purpose.</a> Grant <em>Community Centre Scheduling</em> a consent for <em>Session scheduling</em>, preview it, then press that recipient’s request button. It receives your corrected statement with your reason, and nothing you have not reviewed. The research study is refused: it has no consent.</li>
+      <li><strong>Revoke</strong> the consent. Later requests are refused, and the page tells you what was already shared and cannot be recalled.</li>
+      <li><strong>Export, then import</strong> the record. Every event is re-checked. Change one character of a statement in the exported file and the import is rejected.</li>
+      <li><a href="#log">Read the history.</a> Every action, including refused attempts, is recorded in order.</li>
+    </ol>
+    <p class="explain"><strong>Why it matters:</strong> when this record reaches another system, the person’s correction and reason travel with it. A scheduler sees “except when it rains”, not an unqualified “prefers mornings”.</p>
+  </section>
+
   <section class="toolbar" aria-label="Record actions">
-    <button type="button" id="btn-interpret" class="primary">Run simulated interpreter</button>
+    <button type="button" id="btn-interpret" class="primary">Run demonstration interpreter</button>
     <button type="button" id="btn-export">Export my record</button>
     <input type="file" id="file-import" accept="application/json,.json" class="visually-hidden">
     <label class="button" for="file-import">Import a record</label>
@@ -39,8 +55,8 @@
   <div id="status" role="status" aria-live="polite" class="status"></div>
 
   <section id="evidence" aria-labelledby="h-evidence">
-    <h2 id="h-evidence">1. Evidence</h2>
-    <p class="explain">The original material that interpretations must quote. You can erase the text of any item: claims that relied on it remain in the history, but the words themselves are removed from this record and from future exports.</p>
+    <h2 id="h-evidence">1. Evidence: what the person said</h2>
+    <p class="explain">The original material. Interpretations must quote it exactly, and it is never rewritten. You can erase the text of any item: claims that relied on it stay in the history, but the words themselves are removed from this record and from future exports. Copies already shared cannot be recalled.</p>
     <div id="evidence-list" class="cards"></div>
     <details class="add">
       <summary>Add a synthetic note</summary>
@@ -56,8 +72,8 @@
   </section>
 
   <section id="claims" aria-labelledby="h-claims">
-    <h2 id="h-claims">2. Interpretations</h2>
-    <p class="explain">Each claim must quote the evidence it rests on. Nothing an interpreter proposes is shared until you review it. You can accept, contest (with a reason) or correct a claim; earlier versions are always kept.</p>
+    <h2 id="h-claims">2. Proposed interpretations, and your response</h2>
+    <p class="explain">Each proposal must quote the evidence it rests on. The quote check confirms that the words exist in the evidence; it does not establish that they support the statement. That judgement is yours. Nothing is shared until you review it. You can accept, contest with a reason, or correct in your own words; earlier versions and your reasons are always kept, and your reason is shared alongside the claim if you consent to share it. Accepting records your agreement; it does not validate the statement.</p>
     <div class="filters" role="group" aria-label="Filter claims">
       <button type="button" data-filter="all" aria-pressed="true">All</button>
       <button type="button" data-filter="proposed" aria-pressed="false">Needs review</button>
@@ -70,8 +86,8 @@
   </section>
 
   <section id="boundaries" aria-labelledby="h-boundaries">
-    <h2 id="h-boundaries">3. Inference boundaries</h2>
-    <p class="explain">Topics no interpreter may draw conclusions about. Claims tagged with, or mentioning, a bounded topic are refused, and claims already accepted are withheld from sharing. Detection uses a short word list and can be evaded by paraphrase; see the documentation.</p>
+    <h2 id="h-boundaries">3. Inference boundaries: topics not to interpret</h2>
+    <p class="explain">Topics no interpreter may draw conclusions about. Proposals tagged with, or mentioning, a bounded topic are refused, and claims already accepted are withheld from sharing. Detection uses a short English word list and can be evaded by paraphrase or misspelling; see the documentation.</p>
     <form id="form-boundaries">
       <fieldset>
         <legend>Do not interpret anything about:</legend>
@@ -82,8 +98,8 @@
   </section>
 
   <section id="sharing" aria-labelledby="h-sharing">
-    <h2 id="h-sharing">4. Sharing (simulated)</h2>
-    <p class="explain">Recipients get nothing by default. A consent names one recipient, one purpose, which kinds of reviewed claims they may see, whether evidence quotes are included, and when it expires. <strong>Revoking stops future sharing but cannot recall what a recipient already received.</strong></p>
+    <h2 id="h-sharing">4. Sharing: one recipient, one purpose (simulated)</h2>
+    <p class="explain">Recipients get nothing by default. A consent names one recipient, one purpose, which kinds of reviewed claims they may see, whether evidence quotes are included, and when it expires. What a recipient receives is computed from that consent at the moment of the request. <strong>Revoking stops future sharing but cannot recall what a recipient already received.</strong></p>
     <form id="form-consent" class="grid">
       <div>
         <label for="c-recipient">Recipient</label>
@@ -115,8 +131,8 @@
   </section>
 
   <section id="log" aria-labelledby="h-log">
-    <h2 id="h-log">5. History</h2>
-    <p class="explain">Every change is an event linked to the previous one by a SHA-256 hash, so edits to an exported record are detectable. Refused attempts by interpreters and recipients are recorded too.</p>
+    <h2 id="h-log">5. History: every action, in order</h2>
+    <p class="explain">Every change is an event linked to the previous one by a SHA-256 hash, so edits to an exported record are detected on import. Detecting a rewrite of the <em>whole</em> history needs a trusted reference, such as the head value shown below, noted down earlier. Refused attempts by interpreters and recipients are recorded too.</p>
     <p id="integrity" class="integrity"></p>
     <div class="table-wrap">
       <table>
@@ -129,7 +145,7 @@
 </main>
 
 <footer class="site">
-  <p>Open Agency — an experimental research reference implementation from Lux Foundation. Release candidate, not production software. MIT License; see the repository’s LICENSE and NOTICE.md.</p>
+  <p>Open Agency: participant-controlled evidence and interpretation records. An experimental research reference implementation from Lux Foundation; release candidate, not production software. MIT License (see the repository’s LICENSE and NOTICE.md). Source: github.com/Lux-Foundation/open-agency-reference</p>
 </footer>
 <script type="module" src="app.js"></script>
 </body>

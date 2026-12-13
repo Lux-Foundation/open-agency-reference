@@ -1,8 +1,17 @@
-# Connecting a real model (design note; not implemented)
+# Interpreter adapters, including an optional model adapter (design note; not implemented)
 
-This release candidate ships **no AI model and no model adapter**. The interpreter in `src/interpreter.js`
-is a rule-based simulator. This note describes how a real model *could* be connected without
-weakening the guarantees, so that the gap is explicit rather than hidden.
+This project is about the rules for handling evidence and interpretations, not about producing
+interpretations. It ships **no AI model and no model adapter**, and needs neither. The interpreter
+in `src/interpreter.js` is a deliberately simple rule-based demonstration.
+
+Any source of interpretations can be connected through the same contract, for example:
+- a form where a member of staff records an interpretation;
+- an existing rules engine;
+- optionally, a model.
+
+This note describes the contract, and how a model *could* be connected without weakening the
+guarantees. That makes the possibility, and its risks, explicit. It is a design possibility,
+not a planned feature.
 
 ## Contract
 
@@ -25,7 +34,7 @@ Every guarantee in [GUARANTEES.md](GUARANTEES.md) applies unchanged, because eve
 same policy gate. A model that invents quotes, ignores boundaries or re-asserts contested
 claims is refused, and the refusals are logged for the participant.
 
-## Requirements for a responsible adapter
+## Requirements for a responsible model adapter
 
 1. **Label honestly.** `generator.kind` must be `"model"`, with the exact model name and version.
    The demo renders `model` claims with a different badge from `simulated` ones.

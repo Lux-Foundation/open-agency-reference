@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.1.0-rc.6
+
+Presentation and accuracy release. The library code (`src/`) is unchanged since rc.3.
+
+- **Positioning.** The project is now presented as *participant-controlled evidence and
+  interpretation records*. Its protections apply whether interpretations are written by people,
+  produced by rules or suggested by models. The documentation now states plainly that:
+  - the release needs no AI model;
+  - the model adapter is an optional, unimplemented design note;
+  - the interpreter is a deliberately simple demonstration;
+  - the repository does not implement or validate Lux Foundation's internal methodology.
+- **README, restructured:**
+  - a direct download link to the single-file demo, for the specific pre-release;
+  - a one-minute summary table;
+  - the problem and what this implementation demonstrates, scoped;
+  - why it matters beyond AI;
+  - what is and is not implemented;
+  - the design decisions, each with its limitation;
+  - what the participant controls;
+  - the walkthrough;
+  - evidence with commands;
+  - limitations and reuse.
+- **Demo:**
+  - a plain-language introduction;
+  - a guided seven-step walkthrough built on the existing synthetic example;
+  - clearer section titles and explanations, including that a quote check does not prove a
+    statement and that accepting is not validation;
+  - the correction reason is labelled as travelling with a shared claim.
+- **Corrections:**
+  - the README reproduction command for the state exploration now matches the reported depth (6);
+  - benchmark results now separate the 44 required refusals from the 25 positive controls;
+  - the naive baseline is described as a negative control, and its 9 non-applicable cases are
+    explained;
+  - the evaluation report no longer says that the evidence logs are distributed with releases.
+    They are not published.
+- **Documentation:** the threat model, architecture, interpreter-adapter note and benchmark README
+  are aligned with the positioning above. `package.json` has a new description.
+
 ## 0.1.0-rc.5
 
 First public release candidate, as an experimental research reference implementation. The library

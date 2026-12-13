@@ -6,9 +6,9 @@
                  ┌──────────────────────────── participant's device ────────────────────────────┐
                  │                                                                               │
   interpreter ──►│  Vault (vault.js)                                                             │
-  (simulated or  │   ├─ commands: addEvidence, proposeClaim, reviewClaim, setBoundaries,         │
-   a model       │   │            grantConsent, revokeConsent, redactEvidence, requestDisclosure │
-   adapter)      │   ├─ event log: append-only, SHA-256 hash-chained ───────────┐                 │
+  (here: the     │   ├─ commands: addEvidence, proposeClaim, reviewClaim, setBoundaries,         │
+   rule-based    │   │            grantConsent, revokeConsent, redactEvidence, requestDisclosure │
+   demonstration)│   ├─ event log: append-only, SHA-256 hash-chained ───────────┐                 │
                  │   ├─ content store: evidence text by SHA-256 (erasable)       │                │
   recipient  ───►│   └─ derived state  ◄── applyEvent (policy.js) ◄─────────────┘                 │
   (simulated)    │                         └─ computeDisclosure (sharing.js)                      │
@@ -87,9 +87,13 @@ what a recipient may receive. It returns:
 When an imported record is replayed, `disclosure.made` recomputes the receipt from the state at
 that moment and rejects any mismatch (`DISCLOSURE_EXCEEDS_CONSENT`).
 
-## Simulated interpreter
+## Demonstration interpreter
 
-`interpreter.js` is a deterministic pattern matcher, not an AI model. It splits evidence into
+The core does not depend on who or what proposes an interpretation. Any proposal, whether from a
+person entering it through a form, a rules engine or (optionally, in future) a model, goes through
+the same `proposeClaim` checks and is labelled with its origin.
+
+`interpreter.js` is a deterministic pattern matcher, not an AI model and not a research method. It splits evidence into
 sentences and matches five first-person patterns ("I prefer…", "I don't like…", "I usually…",
 "I want to…", "I can't attend…"). It groups matches about the same object and attaches opposite
 preferences as counter-evidence. It derives confidence from the number of supporting and
@@ -97,9 +101,12 @@ contradicting sentences, and declines sentences that touch the participant's bou
 claim it produces is labelled `generator.kind = "simulated"`, and the demo shows this on every
 card.
 
-It is there so that the whole system can run offline and reproducibly. It also makes concrete
-the interface a real model adapter must meet: produce proposals whose citations quote the
-evidence exactly. See [MODEL_ADAPTERS.md](MODEL_ADAPTERS.md).
+It is deliberately simple, because the project is about how interpretations are *handled*, not how
+they are produced. It lets the whole system run offline and reproducibly. It also makes concrete
+the contract any other interpreter must meet: produce proposals whose citations quote the evidence
+exactly. "Deterministic" here means the same evidence always yields the same proposals; it says
+nothing about whether a proposal is a correct reading of the person. See
+[MODEL_ADAPTERS.md](MODEL_ADAPTERS.md) for the optional, unimplemented model adapter design.
 
 ## Canonical JSON and hashing
 

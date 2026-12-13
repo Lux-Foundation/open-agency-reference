@@ -1,7 +1,7 @@
 {
   "name": "open-agency-reference",
-  "version": "0.1.0-rc.5",
-  "description": "Reference implementation of participant-controlled AI interpretations: evidence-linked claims, contestation and correction, consent-scoped sharing, and portable records. Offline, zero dependencies.",
+  "version": "0.1.0-rc.6",
+  "description": "Participant-controlled evidence and interpretation records: a reference implementation of evidence-linked interpretations, participant review and correction, consent-scoped disclosure, and portable, verifiable records. Offline, no dependencies, no AI model required.",
   "private": true,
   "license": "MIT",
   "author": "Lux Foundation, Inc.",

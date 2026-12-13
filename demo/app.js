@@ -152,7 +152,7 @@ function statusLabel(status) {
 
 function provenanceBadge(c) {
   const g = c.generator;
-  if (g.kind === 'simulated') return h('span', { class: 'badge simulated', title: `${g.name} ${g.version}` }, 'Simulated interpretation — rule-based, not AI');
+  if (g.kind === 'simulated') return h('span', { class: 'badge simulated', title: `${g.name} ${g.version}` }, 'Demonstration interpreter: rule-based simulation, not AI');
   if (g.kind === 'model') return h('span', { class: 'badge model' }, `Model output — ${g.name} ${g.version}`);
   return h('span', { class: 'badge participant' }, 'Written by participant');
 }
@@ -161,6 +161,7 @@ function citationList(cits, label) {
   const s = vault.snapshot();
   return h('div', { class: 'citations' },
     h('h4', {}, label),
+    label === 'Supporting evidence' ? h('p', { class: 'muted small' }, 'Quoted exactly from the evidence. The quote is checked to exist, not to prove the statement.') : null,
     h('ul', {}, ...cits.map((c) => {
       const ev = s.evidence[c.evidenceId];
       const src = ev ? ev.source.label : c.evidenceId;
@@ -190,7 +191,7 @@ function reviewControls(c) {
       },
     },
     statementEl ? [h('label', { for: sid }, 'Corrected statement'), statementEl] : null,
-    h('label', { for: rid }, decision === 'correct' ? 'Why (kept in history)' : 'Why is this wrong? (kept in history)'),
+    h('label', { for: rid }, decision === 'correct' ? 'Your context or reason (kept in the history; shared with the claim if you consent)' : 'Why is this wrong? (kept in the history)'),
     reasonEl,
     h('button', { type: 'submit' }, decision === 'correct' ? 'Save correction' : 'Contest claim'),
     h('button', { type: 'button', onclick: () => { formArea.replaceChildren(); wrap.querySelector('button')?.focus(); } }, 'Cancel'));
@@ -209,15 +210,15 @@ function renderClaims() {
   if (lastInterpreterRun) {
     const r = lastInterpreterRun;
     notes.append(h('div', { class: 'note' },
-      h('p', {}, `Last simulator run: ${r.proposed} new claim(s), ${r.skipped} already present, ${r.refused.length} refused by the policy gate.`),
-      r.declined.length ? h('p', {}, `The simulator declined to interpret ${r.declined.length} sentence(s) because they touch your boundaries (${[...new Set(r.declined.flatMap((d) => d.topics))].join(', ')}).`) : null,
+      h('p', {}, `Last interpreter run: ${r.proposed} new proposal(s), ${r.skipped} already present or previously reviewed, ${r.refused.length} refused by the policy rules.`),
+      r.declined.length ? h('p', {}, `The interpreter declined ${r.declined.length} sentence(s) because they touch your boundaries (${[...new Set(r.declined.flatMap((d) => d.topics))].join(', ')}).`) : null,
       r.refused.length ? h('ul', {}, ...r.refused.map((x) => h('li', {}, `“${x.statement}” — ${x.code}`))) : null));
   }
 
   const claims = vault.claims().filter((c) => filter === 'all' || c.status === filter);
   const list = $('#claim-list');
   if (!claims.length) {
-    list.replaceChildren(h('p', { class: 'muted' }, vault.claims().length ? 'No claims match this filter.' : 'No interpretations yet. Press “Run simulated interpreter”.'));
+    list.replaceChildren(h('p', { class: 'muted' }, vault.claims().length ? 'No claims match this filter.' : 'No interpretations yet. Press “Run demonstration interpreter”.'));
     return;
   }
   list.replaceChildren(...claims.map((c) => {
@@ -284,7 +285,7 @@ function payloadView(title, items) {
     items.length
       ? h('ul', {}, ...items.map((i) => h('li', {},
         h('strong', {}, i.statement), ` (${i.status}; ${i.generatorKind === 'simulated' ? 'simulated interpretation' : i.author}; confidence ${i.confidence})`,
-        i.participantNote ? h('div', {}, `Participant note: ${i.participantNote}`) : null,
+        i.participantNote ? h('div', {}, `Participant’s note (travels with the claim): ${i.participantNote}`) : null,
         i.evidence && i.evidence.length ? h('div', {}, 'Quotes: ', ...i.evidence.map((e) => h('q', {}, e.quote ?? '')).flatMap((q, k) => (k ? [', ', q] : [q]))) : null)))
       : h('p', { class: 'muted' }, 'Nothing — no claims currently match this consent.'));
 }
@@ -352,7 +353,7 @@ function wire() {
     if (!r) return;
     lastInterpreterRun = { proposed: r.proposed.length, skipped: r.skipped, declined: r.declined, refused: r.refused };
     save(); render();
-    announce(`Simulator proposed ${r.proposed.length} claim(s) for your review; declined ${r.declined.length} sentence(s) at your boundaries.`);
+    announce(`The demonstration interpreter proposed ${r.proposed.length} interpretation(s) for your review and declined ${r.declined.length} sentence(s) at your boundaries.`);
   });
 
   $('#btn-export').addEventListener('click', () => {

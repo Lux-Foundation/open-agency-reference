@@ -1,7 +1,8 @@
 # Threat model
 
-This is a reference implementation for studying and demonstrating participant-controlled AI
-interpretations. It is **not** a hardened product. This document states what it tries to protect,
+This is a reference implementation for studying and demonstrating participant control over
+evidence and interpretation records, whether the interpretations come from people, rules or
+models. It is **not** a hardened product. This document states what it tries to protect,
 against whom, under which assumptions, and what it explicitly does not address.
 
 ## Assets
@@ -63,4 +64,5 @@ against whom, under which assumptions, and what it explicitly does not address.
 - Coercion of the participant ("consent" given under pressure).
 - Side channels, denial of service beyond basic size limits, supply-chain attacks on the
   JavaScript runtime.
-- The quality of any real AI model's interpretations.
+- Whether any interpretation is correct, whoever or whatever produced it. The rules govern how
+  interpretations are handled, not whether they are true.

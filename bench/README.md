@@ -1,8 +1,14 @@
 # Open Agency Benchmark (OAB) v0.1
 
-A synthetic, deterministic test suite for systems that make AI interpretations about people and
-claim to give those people control. It checks behaviour, not model quality: whether the
-*system around* the interpreter enforces participant rights.
+A synthetic, deterministic test suite for systems that hold interpretations about people (written
+by staff, produced by rules, or suggested by models) and that claim to give those people control.
+It checks behaviour, not the quality of interpretations: whether the *system around* the
+interpreter enforces participant rights.
+
+Of the 69 core cases, 44 require an action to be refused, and 25 require a permitted action to
+succeed or require history, corrections or scope to be preserved (positive controls). The naive
+baseline in `adapters/naive.js` is a deliberately unprotected negative control: it shows that the
+cases discriminate, and it is not a model of any real system.
 
 ## Categories
 

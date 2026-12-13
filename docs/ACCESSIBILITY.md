@@ -39,9 +39,10 @@ implements the parts of WCAG 2.2 level A and AA that can be decided mechanically
 | 4.1.2 Name, role, value | every control has an accessible name; ids are unique |
 | 4.1.3 Status messages | a live region exists |
 
-**Result for 0.1.0-rc.4 and 0.1.0-rc.5: 0 issues in all four variants.** The audit checked 90 controls, 345 text
-elements and 78 focus indicators. The lowest text contrast is 5.93:1 in light mode and 6.84:1 in
-dark mode.
+**Result for 0.1.0-rc.6: 0 issues in all four variants.** The audit checked 95 controls, 377 text
+elements and 83 focus indicators. The lowest text contrast is 5.93:1 in light mode and 6.84:1 in
+dark mode. rc.6 added a guided walkthrough to the demo. Earlier results: rc.4 and rc.5 also had
+0 issues.
 
 To show that the audit can actually fail, it was also run against the rc.3 styles. It reported 42
 issues there:
