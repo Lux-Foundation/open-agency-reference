@@ -37,8 +37,10 @@ the current state and returns the next state, or throws `PolicyError`. **The sam
 live actions and the replay of imported records.** No separate "trusted import" path exists, so
 an imported file cannot contain anything the rules would have refused when it happened. Events
 are applied to the state in place, for speed. If a live action is refused, the vault rebuilds its
-state by replaying the log, so a refused action never leaves a trace; the model check tests this
-as invariant I1. During import a failure discards the whole import, so no rebuild is needed.
+state by replaying the log, so a refused action leaves no trace in the state; the model check tests
+this as invariant I1. Recorded events are deep copies of what the caller passed in, and they are
+frozen, so the log cannot be changed afterwards through shared arrays or objects. If the rebuild
+ever failed, the vault would lock itself (`VAULT_LOCKED`) rather than continue on partial state. During import a failure discards the whole import, so no rebuild is needed.
 
 Identifiers, timestamps and text are validated strictly (`util.js`). Identifiers match
 `[A-Za-z0-9][A-Za-z0-9._:-]{0,63}`, and all state lookups use own properties only, so crafted

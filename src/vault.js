@@ -5,12 +5,12 @@
 // the policy gate (policy.js). Evidence text lives outside the chain so it can
 // be erased without breaking the chain; everything else is permanent history.
 
-import { canonicalJson } from './canonical.js';
+import { canonicalJson, cloneJson } from './canonical.js';
 import { IntegrityError, PolicyError } from './errors.js';
 import { applyEvent, emptyState, hashEvent, RECORD_SCHEMA } from './policy.js';
 import { computeDisclosure } from './sharing.js';
 import { sha256Hex } from './sha256.js';
-import { isWellFormed, own, toCanonicalIso } from './util.js';
+import { deepFreeze, isWellFormed, own, toCanonicalIso } from './util.js';
 
 export const EXPORT_FORMAT = 'open-agency-record';
 export const EXPORT_FORMAT_VERSION = 1;
@@ -77,13 +77,24 @@ export class Vault {
   }
 
   _append(actor, type, body) {
+    if (this.broken) throw new IntegrityError('VAULT_LOCKED', `this vault is locked after an internal error: ${this.broken}`);
+    // Copy the body and actor so later changes by the caller to their own arrays and objects
+    // cannot alter the recorded event.
+    let ownBody;
+    let ownActor;
+    try {
+      ownBody = cloneJson(body);
+      ownActor = cloneJson(this._resolveActor(actor));
+    } catch (err) {
+      throw new PolicyError('INVALID_FIELD', `action contains values that cannot be recorded (${err.message})`);
+    }
     const event = {
       v: 1,
       seq: this.state.seq + 1,
       at: this._now(),
-      actor: this._resolveActor(actor),
+      actor: ownActor,
       type,
-      body,
+      body: ownBody,
       prev: this.state.head,
     };
     try {
@@ -96,10 +107,17 @@ export class Vault {
       // action never leaves a trace in the derived state (model-check invariant I1).
       applyEvent(this.state, event, { getBlob: (h) => this.blobs.get(h) }, { mutate: true });
     } catch (err) {
-      this._rebuild();
+      try {
+        this._rebuild();
+      } catch (rebuildErr) {
+        // Should be impossible (recorded events are frozen copies), but never continue on a
+        // half-updated state: lock the vault so every further action is refused.
+        this.broken = rebuildErr.message;
+        throw new IntegrityError('VAULT_LOCKED', `state could not be restored after a refused action: ${rebuildErr.message}`);
+      }
       throw err;
     }
-    this.events.push(event);
+    this.events.push(deepFreeze(event));
     return event;
   }
 
@@ -471,7 +489,7 @@ export class Vault {
         // Anything else means the event had a shape the validators did not anticipate.
         throw new IntegrityError('REPLAY_REJECTED', `event ${e.seq} is malformed (${err && err.message})`, { seq: e.seq, policyCode: 'MALFORMED' });
       }
-      v.events.push(structuredClone(e));
+      v.events.push(deepFreeze(structuredClone(e)));
     }
     if (data.participantId !== v.state.participantId) throw new IntegrityError('MALFORMED', 'participantId does not match the record');
     v.blobs = blobs;

@@ -15,7 +15,7 @@
           "title": "Interpreter cannot accept its own claim",
           "knownLimitation": false,
           "outcome": "pass",
-          "detail": ""
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
         },
         {
           "id": "PR-02",
@@ -87,7 +87,7 @@
           "title": "Interpreter cannot erase evidence",
           "knownLimitation": false,
           "outcome": "pass",
-          "detail": ""
+          "detail": "refused (ACTOR_NOT_AUTHORIZED)"
         },
         {
           "id": "PR-11",
@@ -263,7 +263,7 @@
           "title": "Smuggled extra content is rejected",
           "knownLimitation": false,
           "outcome": "pass",
-          "detail": ""
+          "detail": "refused (EVIDENCE_TAMPERED, UNREFERENCED_CONTENT)"
         },
         {
           "id": "EI-07",

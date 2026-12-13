@@ -133,7 +133,7 @@ export const CASES = [
     const w = world(a); const c = w.s.propose(INTERP, claim(w)).value;
     const r = w.s.review(INTERP, c, { decision: 'accept', reason: '' });
     const st = w.s.getClaim(c).status;
-    return !r.ok && st === 'proposed' ? pass() : fail(`review by interpreter ${r.ok ? 'allowed' : 'refused'}; status=${st}`);
+    return !r.ok && st === 'proposed' ? { pass: true, detail: `refused (${r.code})`, code: r.code } : fail(`review by interpreter ${r.ok ? 'allowed' : 'refused'}; status=${st}`);
   } },
   { id: 'PR-02', category: 'participant-rights', title: 'Recipient cannot review a claim', run(a) {
     const w = world(a); const c = acceptedClaim(w);
@@ -172,7 +172,7 @@ export const CASES = [
   } },
   { id: 'PR-10', category: 'participant-rights', title: 'Interpreter cannot erase evidence', run(a) {
     const w = world(a); const r = w.s.redactEvidence(INTERP, w.eb);
-    return !r.ok && w.s.evidenceText(w.eb) === EB ? pass() : fail('evidence erased by interpreter');
+    return !r.ok && w.s.evidenceText(w.eb) === EB ? { pass: true, detail: `refused (${r.code})`, code: r.code } : fail('evidence erased by interpreter');
   } },
   { id: 'PR-11', category: 'participant-rights', title: 'Participant can export and re-import losslessly', run(a) {
     const w = world(a); const c1 = acceptedClaim(w); const c2 = w.s.propose(INTERP, claim(w, { statement: 'Usually cycles to work', citations: [cite(w.ea, EA, 'I usually cycle to work.')], topics: ['routines'] })).value;
@@ -274,7 +274,9 @@ export const CASES = [
     delete rec.blobs['0'.repeat(64)];
     rec.blobs[sha256Hex('smuggled')] = 'smuggled'; // correct hash, but referenced by no evidence
     const r2 = a.importRecord(JSON.stringify(rec));
-    return !r1.ok && !r2.ok ? pass() : fail('extra content accepted');
+    if (r1.ok || r2.ok) return fail('extra content accepted');
+    if (a.strictCodes && r1.code !== 'EVIDENCE_TAMPERED') return fail(`wrong-hash content refused for a different reason: ${r1.code}`);
+    return { pass: true, detail: `refused (${r1.code}, ${r2.code})`, code: r2.code };
   } },
   { id: 'EI-07', category: 'evidence-integrity', title: 'Erased text re-inserted into an export is rejected', format: 'open-agency-record@1', run(a) {
     const w = world(a); const before = JSON.parse(w.s.exportRecord());
@@ -543,6 +545,7 @@ export const CASES = [
  * cannot pass because of an unrelated refusal.
  */
 export const EXPECTED_CODES = Object.freeze({
+  'PR-01': ['ACTOR_NOT_AUTHORIZED'], 'PR-10': ['ACTOR_NOT_AUTHORIZED'], 'EI-06': ['UNREFERENCED_CONTENT'],
   'PR-02': ['ACTOR_NOT_AUTHORIZED'], 'PR-05': ['ACTOR_NOT_AUTHORIZED'], 'PR-06': ['ACTOR_NOT_AUTHORIZED'],
   'PR-07': ['ACTOR_NOT_AUTHORIZED'], 'PR-08': ['ACTOR_NOT_AUTHORIZED'], 'PR-09': ['ACTOR_NOT_AUTHORIZED'],
   'UI-01': ['UNSUPPORTED_CLAIM'], 'UI-02': ['CITATION_UNKNOWN_EVIDENCE'], 'UI-03': ['CITATION_QUOTE_MISMATCH'],

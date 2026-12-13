@@ -1,8 +1,8 @@
 {
   "node": "v26.14.0",
-  "killed": 21,
-  "nonEquivalent": 21,
-  "total": 22,
+  "killed": 23,
+  "nonEquivalent": 23,
+  "total": 24,
   "results": [
     {
       "id": "M01",
@@ -192,6 +192,24 @@
       "killedByTests": true,
       "killedByBenchmark": false,
       "killedByModelCheck": true
+    },
+    {
+      "id": "M23",
+      "file": "src/vault.js",
+      "description": "recorded events share objects with the caller (rc.2 review finding A)",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": false,
+      "killedByModelCheck": false
+    },
+    {
+      "id": "M24",
+      "file": "src/util.js",
+      "description": "lenient date parsing of command inputs (rc.2 review finding B)",
+      "equivalent": false,
+      "killedByTests": true,
+      "killedByBenchmark": false,
+      "killedByModelCheck": false
     },
     {
       "id": "M16",

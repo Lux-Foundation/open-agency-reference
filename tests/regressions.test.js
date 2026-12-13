@@ -172,3 +172,38 @@ test('R10: tampering is rejected with the specific integrity code', () => {
     assert.equal(code(() => Vault.importRecord(rec)), expected);
   }
 });
+
+// ---- findings of the rc.2 re-review
+
+test('R11: changing the caller\'s arrays after an action cannot alter the log or disable G7', () => {
+  const { vault, ev } = setup();
+  const statuses = ['accepted'];
+  vault.grantConsent({ recipient: REC.id, purpose: 'p', statuses, expiresAt: '2099-01-01T00:00:00.000Z' });
+  statuses.push('contested');
+  const claim = validClaim(ev);
+  const c = vault.proposeClaim(INTERP, claim);
+  claim.topics.push('changed'); claim.confidence.level = 'high'; claim.generator.kind = 'participant';
+  vault.reviewClaim(c, { decision: 'contest', reason: 'no' });
+  const topics = ['finance'];
+  vault.setBoundaries(topics);
+  topics.push('religion');
+  // A refused participant action triggers a rebuild of the state from the log.
+  assert.equal(code(() => vault.reviewClaim(c, { decision: 'contest', reason: '' })), 'INVALID_FIELD');
+  // The contested statement must still be protected against re-assertion.
+  assert.equal(code(() => vault.proposeClaim(INTERP, validClaim(ev))), 'REASSERTION_OF_DISPUTED');
+  assert.equal(vault.verify().ok, true);
+  assert.deepEqual(vault.snapshot().boundaries, ['finance']);
+  assert.ok(Object.isFrozen(vault.events.at(-1)) && Object.isFrozen(vault.events.at(-1).body));
+});
+
+test('R12: date inputs are accepted only with an explicit zone and in-range fields', () => {
+  const { vault } = setup();
+  const grant = (expiresAt, purpose) => code(() => vault.grantConsent({ recipient: 'x', purpose, statuses: ['accepted'], expiresAt }));
+  for (const [i, bad] of ['2099-01-01 junk', '2099-01-01T00:00:00', '2099-01-01T24:00:00Z', '2099-02-30T00:00:00Z', '2099-01-01', 'Jan 1 2099', '2099-01-01T00:60:00Z'].entries()) {
+    assert.equal(grant(bad, `bad-${i}`), 'INVALID_FIELD', bad);
+  }
+  assert.equal(grant('2099-01-01T00:00:00Z', 'ok-1'), 'ALLOWED');
+  assert.equal(grant('2099-01-01T01:00:00+01:00', 'ok-2'), 'ALLOWED');
+  const k = vault.snapshot().consentOrder.at(-1);
+  assert.equal(vault.snapshot().consents[k].expiresAt, '2099-01-01T00:00:00.000Z');
+});

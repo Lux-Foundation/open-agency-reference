@@ -1,17 +1,17 @@
-# Evaluation report: release candidate 0.1.0-rc.2
+# Evaluation report: release candidate 0.1.0-rc.3
 
 ## Summary
 
 | Evaluation | Result | Raw data |
 |------------|--------|----------|
-| Automated tests (`npm test`) | 59/59 pass, also with the network denied at the operating-system level | evidence package¹ |
+| Automated tests (`npm test`) | 61/61 pass, also with the network denied at the operating-system level | evidence package¹ |
 | Open Agency Benchmark v0.1, reference implementation | **69/69** core cases, with refusal reasons checked; 0/6 known-limitation cases (as documented) | [benchmark-results.md](benchmark-results.md) |
 | Open Agency Benchmark v0.1, naive baseline (negative control) | 12/60 applicable core cases | [benchmark-results.md](benchmark-results.md) |
 | Bounded exhaustive state exploration, depth 6 | 63,363 distinct states, 292,644 transitions, **0 invariant violations** | [model-check-depth6.json](model-check-depth6.json) |
 | Seeded random walks (in test suite) | 40 × 60 steps, 0 violations | `tests/verification.test.js` |
-| Mutation testing | **21/21** non-equivalent injected bugs detected | [mutation-results.json](mutation-results.json) |
+| Mutation testing | **23/23** non-equivalent injected bugs detected | [mutation-results.json](mutation-results.json) |
 | Browser self-test of the single-file demo (headless Chrome, network routed nowhere) | 12/12 checks pass, including a reported Content-Security-Policy violation for a deliberate request; no page-originated network request | evidence package¹ |
-| Independent pre-release review of rc.1 | 1 blocking, 8 should-fix and 1 minor finding; all fixed or documented in rc.2 | section 6 |
+| Independent pre-release review, two rounds | rc.1: 1 blocking, 8 should-fix, 1 minor. rc.2: 2 should-fix, 2 minor. All fixed or documented in rc.3 | section 6 |
 
 ¹ The evidence package (raw logs from `scripts/release-evidence.mjs`, run on a fresh clone) is
 generated for each release candidate and distributed alongside it. It is not committed, because
@@ -117,7 +117,7 @@ spots at low depth.
 
 ## 4. Mutation testing
 
-Twenty-two bugs were injected one at a time into a temporary copy of the code. Examples:
+Twenty-four bugs were injected one at a time into a temporary copy of the code. Examples:
 
 - revocation ignored;
 - expiry ignored;
@@ -128,14 +128,16 @@ Twenty-two bugs were injected one at a time into a temporary copy of the code. E
 - refusals not logged;
 - six bugs reproducing the rc.1 review findings (prototype lookups, unrestricted identifiers, no
   Unicode folding, mixed-precision timestamps, unpaired surrogates, partial state after a
-  refused action).
+  refused action);
+- two bugs reproducing the rc.2 review findings (events sharing objects with the caller, lenient
+  date parsing).
 
 | Detected by | Mutants |
 |-------------|--------:|
-| Unit, adversarial and regression tests | 21/21 |
-| Benchmark | 16/21 |
-| Model checker (depth 4) | 9/21 |
-| Any | **21/21** |
+| Unit, adversarial and regression tests | 23/23 |
+| Benchmark | 16/23 |
+| Model checker (depth 4) | 9/23 |
+| Any | **23/23** |
 
 One further mutant removes a check that duplicates another (defence in depth). It is equivalent:
 no observable behaviour changes, so it is expected to survive and is excluded. The model
@@ -182,9 +184,19 @@ letters and citations of later-erased evidence were documented as limitations in
 attack is refused with a coded error. The review found no secrets, personal information or
 private material in the repository or its history.
 
-That the original rc.1 test suite, benchmark and model checker missed these issues is itself a
-result: the authors' own checks share the authors' blind spots. A second independent review
-of rc.2 is recommended before publication.
+The same reviewer then re-checked rc.2. Every rc.1 finding was confirmed fixed, and a fuzz run of
+4,000 mutated, rehashed events produced no uncoded errors. Two new should-fix issues were found:
+
+- recorded events shared objects with the caller, which could disable G7 together with the new
+  rebuild path;
+- date inputs to commands were parsed leniently.
+
+Two minor issues were also found. All four were fixed in rc.3, with regression tests R11 and R12,
+and the reviewer's repro scripts are now refused.
+
+That the authors' own test suite, benchmark and model checker missed these issues is itself a
+result: one's own checks share one's own blind spots. Both review rounds used the same reviewer,
+so a review by a different, human security reviewer is still recommended before publication.
 
 ## 7. Threats to validity
 
@@ -199,7 +211,7 @@ of rc.2 is recommended before publication.
 ## 8. Reproducing
 
 ```sh
-npm test                                  # 59 tests
+npm test                                  # 61 tests
 node bench/run.mjs --write                # regenerates benchmark-results.{json,md}
 node scripts/model-check.mjs 6 --write    # about 2–3 minutes; regenerates model-check-depth6.json
 node scripts/mutation-test.mjs --write    # about 2 minutes; regenerates mutation-results.json

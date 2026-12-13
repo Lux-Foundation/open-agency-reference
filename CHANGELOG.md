@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.0-rc.3 (unpublished)
+
+Fixes for findings of a second independent review (of rc.2).
+
+- **Integrity: shared objects.** Events stored references to the caller's arrays and objects, so
+  changing them later altered the log. Combined with rc.2's rebuild-on-refusal path, this could
+  switch off G7. Bodies are now deep-copied before hashing, and recorded events are frozen. If a
+  state rebuild ever fails, the vault locks itself (`VAULT_LOCKED`) instead of continuing on
+  partial state.
+- **Consent expiry: lenient date input.** Command inputs such as `"2027-01-01 junk"` (read as June)
+  or zone-less times (machine-timezone dependent) were guessed at. Only Date objects, numbers and
+  ISO-8601 strings with an explicit zone and in-range fields are accepted now.
+- **Benchmark:** PR-01, PR-10 and EI-06 now also check their refusal reasons.
+- **Demo:** DOM ids derived from record ids now use an injective encoding.
+- New regression tests R11 and R12, and new planted bugs M23 and M24 in the mutation test.
+
 ## 0.1.0-rc.2 (unpublished)
 
 Fixes for findings of an independent pre-release review of rc.1. Each fix has a regression test

@@ -31,17 +31,36 @@ export function isCanonicalIso(v) {
   return !Number.isNaN(t) && new Date(t).toISOString() === v;
 }
 
-/** Convert any parseable date input to the canonical form; returns the input unchanged if unparseable. */
+const ISO_INPUT_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * Convert a date input to the canonical form. Accepted: Date objects, finite millisecond
+ * numbers, and ISO-8601 strings WITH an explicit zone (Z or +hh:mm) whose fields are all in range.
+ * Anything else (zone-less strings, free text, Feb 30, 24:00) is returned unchanged so that
+ * validation refuses it, instead of being guessed at by the lenient Date parser.
+ */
 export function toCanonicalIso(v) {
-  if (typeof v !== 'string' && !(v instanceof Date) && typeof v !== 'number') return v;
-  if (typeof v === 'string') {
-    // Date.parse silently rolls impossible dates over (Feb 30 -> Mar 2); refuse them instead.
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
+  let t;
+  if (v instanceof Date) t = v.getTime();
+  else if (typeof v === 'number') t = v;
+  else if (typeof v === 'string') {
+    const m = ISO_INPUT_RE.exec(v);
     if (!m) return v;
-    const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-    if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== `${m[1]}-${m[2]}-${m[3]}`) return v;
-  }
-  const t = v instanceof Date ? v.getTime() : typeof v === 'number' ? v : Date.parse(v);
-  if (Number.isNaN(t)) return v;
+    const [, y, mo, d, hh, mm, ss = '0'] = m;
+    const day = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
+    if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== `${y}-${mo}-${d}`) return v;
+    if (Number(hh) > 23 || Number(mm) > 59 || Number(ss) > 59) return v;
+    t = Date.parse(v);
+  } else return v;
+  if (!Number.isFinite(t)) return v;
   try { return new Date(t).toISOString(); } catch { return v; }
+}
+
+/** Recursively freeze a JSON-like value. */
+export function deepFreeze(v) {
+  if (v && typeof v === 'object' && !Object.isFrozen(v)) {
+    Object.freeze(v);
+    for (const x of Object.values(v)) deepFreeze(x);
+  }
+  return v;
 }

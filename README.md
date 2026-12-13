@@ -1,6 +1,6 @@
 # Open Agency — reference implementation
 
-**Status: release candidate 0.1.0-rc.2. Not published. Licence not yet decided (see [LICENSE-PENDING.md](LICENSE-PENDING.md)).**
+**Status: release candidate 0.1.0-rc.3. Not published. Licence not yet decided (see [LICENSE-PENDING.md](LICENSE-PENDING.md)).**
 
 A small, dependency-free JavaScript library and browser demo showing how a system that makes
 AI interpretations about a person can keep that person in control. It does this by:
@@ -32,7 +32,7 @@ There is nothing to install: the project has no dependencies.
 git clone <repository-url> open-agency-reference   # URL to be decided at publication
 cd open-agency-reference
 
-npm test                 # 59 tests: unit, adversarial, regression, interpreter, verification, offline checks
+npm test                 # 61 tests: unit, adversarial, regression, interpreter, verification, offline checks
 npm run bench            # the Open Agency Benchmark against this implementation and a naive baseline
 npm run demo             # serves the demo at http://127.0.0.1:8737/demo/  (local only)
 ```
@@ -95,8 +95,8 @@ const copy = Vault.importRecord(json);           // re-validates every event
 | Command-line verifier | Done |
 | Open Agency Benchmark v0.1: 69 core cases plus 6 known-limitation cases, adapter interface, naive baseline | Done |
 | Bounded exhaustive state exploration (depth 6) and seeded random walks | Done; 0 violations |
-| Mutation testing of the checks themselves | Done; 21/21 non-equivalent mutants detected |
-| Independent pre-release review of rc.1; all findings fixed or documented in rc.2 ([CHANGELOG.md](CHANGELOG.md)) | Done |
+| Mutation testing of the checks themselves | Done; 23/23 non-equivalent mutants detected |
+| Two rounds of independent pre-release review (rc.1, rc.2); all findings fixed or documented ([CHANGELOG.md](CHANGELOG.md)) | Done |
 
 ### Not done: proposed future work
 

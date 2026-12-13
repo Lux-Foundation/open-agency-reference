@@ -40,7 +40,8 @@ function announce(msg, kind = 'ok') {
 
 /** A DOM id derived from a record id; record ids come from imported files, so sanitise them. */
 function domId(prefix, id) {
-  return `x-${prefix}-${String(id).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  // Injective: every character other than letters, digits and "-" becomes _XXXX (hex code unit).
+  return `x-${prefix}-${String(id).replace(/[^A-Za-z0-9-]/g, (ch) => `_${ch.charCodeAt(0).toString(16).padStart(4, '0')}`)}`;
 }
 
 function fmt(iso) {
