@@ -39,7 +39,7 @@ implements the parts of WCAG 2.2 level A and AA that can be decided mechanically
 | 4.1.2 Name, role, value | every control has an accessible name; ids are unique |
 | 4.1.3 Status messages | a live region exists |
 
-**Result for 0.1.0-rc.4: 0 issues in all four variants.** The audit checked 90 controls, 345 text
+**Result for 0.1.0-rc.4 and 0.1.0-rc.5: 0 issues in all four variants.** The audit checked 90 controls, 345 text
 elements and 78 focus indicators. The lowest text contrast is 5.93:1 in light mode and 6.84:1 in
 dark mode.
 

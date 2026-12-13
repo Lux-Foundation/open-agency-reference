@@ -1,9 +1,18 @@
 {
   "name": "open-agency-reference",
-  "version": "0.1.0-rc.4",
+  "version": "0.1.0-rc.5",
   "description": "Reference implementation of participant-controlled AI interpretations: evidence-linked claims, contestation and correction, consent-scoped sharing, and portable records. Offline, zero dependencies.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "Lux Foundation, Inc.",
+  "homepage": "https://github.com/Lux-Foundation/open-agency-reference#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lux-Foundation/open-agency-reference.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lux-Foundation/open-agency-reference/issues"
+  },
   "type": "module",
   "main": "src/index.js",
   "exports": {
@@ -24,5 +33,5 @@
     "audit": "node scripts/audit.mjs",
     "evidence": "node scripts/release-evidence.mjs"
   },
-  "files": ["src", "examples", "bin", "demo", "bench", "docs", "README.md"]
+  "files": ["src", "examples", "bin", "demo", "bench", "docs", "README.md", "LICENSE", "NOTICE.md"]
 }

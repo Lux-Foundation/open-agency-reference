@@ -1,8 +1,26 @@
 # Open Agency: participant-controlled AI interpretation, a reference implementation
 
-**A research reference implementation from Lux Foundation.**
-**Status: release candidate 0.1.0-rc.4. Not yet published. No licence has been granted yet (see
-[LICENSE-PENDING.md](LICENSE-PENDING.md)).**
+**An experimental research reference implementation from [Lux Foundation](https://luxfoundation.org/).**
+Release candidate 0.1.0-rc.5 · [MIT License](LICENSE) · not production software
+
+**At a glance**
+
+- **The problem:** AI interpretations about people are typically unsourced and uncontestable.
+  They are shared without specific consent and locked inside the institution that made them.
+  See [The problem](#the-problem).
+- **Why it matters:** these interpretations increasingly shape how people are treated, so the
+  person described should have standing in the record. See [Public-interest motivation](#public-interest-motivation).
+- **What it demonstrates:** participant sovereignty in working code. Interpretations are tied to
+  evidence, reviewed by the person, consented, bounded, portable and verifiable. See
+  [What this demonstrates](#what-this-demonstrates).
+- **Try it offline:** one HTML file, with no installation and no network. See
+  [Try the offline demo](#try-the-offline-demo).
+- **The evidence:** tests, a benchmark, bounded model checking, mutation testing and accessibility
+  checks, all reproducible, together with what they do *not* show. See
+  [Run the tests and evaluation](#run-the-tests-and-evaluation).
+- **The limits:** read them before relying on it. See [Limitations](#limitations).
+- **Reuse:** run the benchmark against your system, adopt the record format, or embed the policy
+  gate. See [Opportunities for independent adoption](#opportunities-for-independent-adoption).
 
 Open Agency is a small JavaScript library and offline browser demo with no dependencies. It
 shows, in working and tested code, how a system that produces AI interpretations about a person
@@ -40,6 +58,20 @@ interpretations share a structural pattern:
   indirectly even when the person would refuse to disclose them directly.
 - **The record is locked to the institution.** The person cannot take their record, with its
   history of reviews and corrections, to another provider, or check that it has not been altered.
+
+## Public-interest motivation
+
+Interpretations made by AI systems are starting to shape access to services, support and
+opportunities, often without the person described ever seeing them. Whether people can inspect,
+dispute and control these interpretations is therefore not only a product feature. It is a
+question of **human agency** and of the **balance of power between individuals and
+institutions**. Public institutions, researchers and smaller organisations need building blocks
+that are open, inspectable and independent of any vendor. With them, they can offer these
+protections without first building them from scratch, and can check claims that others make
+about such protections. This project offers one such building block, with its evidence and its
+limitations in the open.
+
+## Why architecture
 
 None of these problems needs new science to address. They are mostly questions of
 **architecture**: where the rules are enforced, what is recorded, and who holds the record. This
@@ -118,7 +150,7 @@ Requirements: [Node.js](https://nodejs.org/) 20 or later. Nothing to install, si
 dependencies.
 
 ```sh
-git clone <repository-url> open-agency-reference   # URL to be set at publication
+git clone https://github.com/Lux-Foundation/open-agency-reference.git
 cd open-agency-reference
 
 npm test                          # 61 tests: unit, adversarial, regression, interpreter, verification, offline
@@ -186,7 +218,8 @@ important points:
 
 ## Opportunities for independent adoption
 
-Once a licence has been granted, the pieces are designed to be usable on their own:
+The project is released under the [MIT License](LICENSE), and its pieces are designed to be usable on
+their own:
 
 - **Measure your own system.** Write a small adapter (about 40 lines; see
   [bench/README.md](bench/README.md)) and run the Open Agency Benchmark against your product or
@@ -275,3 +308,16 @@ const copy = Vault.importRecord(json);           // re-validates every event
 - [Record format](docs/RECORD_FORMAT.md) and [Model adapters](docs/MODEL_ADAPTERS.md).
 - [Benchmark](bench/README.md) and [Evaluation report](evaluation/EVALUATION_REPORT.md).
 - [Changelog](CHANGELOG.md), [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+
+## Licence, attribution and conduct
+
+- **Licence.** The code and documentation developed for this project are released under the
+  [MIT License](LICENSE), copyright Lux Foundation, Inc. The licence does not cover the
+  Lux Foundation name or marks. The code of conduct is the Contributor Covenant (CC BY 4.0). See
+  [NOTICE.md](NOTICE.md).
+- **AI-assisted engineering and review.** This project was built with substantial assistance from
+  Anthropic's Claude, and AI reviewers carried out its adversarial reviews. Commits record this
+  with `Co-Authored-By` trailers. No independent human security review has been done yet.
+- **Security reports.** Use GitHub's private vulnerability reporting; see [SECURITY.md](SECURITY.md).
+- **Conduct.** Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
+- **About Lux Foundation:** https://luxfoundation.org/

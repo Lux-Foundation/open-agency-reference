@@ -1,6 +1,27 @@
 # Changelog
 
-## 0.1.0-rc.4 (unpublished)
+## 0.1.0-rc.5
+
+First public release candidate, as an experimental research reference implementation. The library
+code (`src/`) is unchanged since rc.3.
+
+- **Licensing:**
+  - MIT License, copyright Lux Foundation, Inc., covering the material developed for this project
+    (scope in `NOTICE.md`);
+  - `LICENSE-PENDING.md` removed.
+- **Community:**
+  - Contributor Covenant 2.1 code of conduct;
+  - contributions accepted under the MIT License;
+  - vulnerabilities to be reported through GitHub private vulnerability reporting (`SECURITY.md`).
+- **README:**
+  - a summary at the top, a public-interest motivation section, a link to Lux Foundation;
+  - a section on licence, attribution and conduct, which states that the engineering and the
+    reviews were AI-assisted.
+- **Metadata:** `package.json` now has repository, homepage, author and licence fields. It keeps
+  `"private": true`, so nothing is published to npm.
+- **Demo:** the footer text has been updated.
+
+## 0.1.0-rc.4 (not published)
 
 No changes to the library (`src/`).
 
@@ -24,7 +45,7 @@ No changes to the library (`src/`).
 
   Both have been added to the release-evidence script.
 
-## 0.1.0-rc.3 (unpublished)
+## 0.1.0-rc.3 (not published)
 
 Fixes for findings of a second AI-assisted adversarial review (of rc.2).
 
@@ -40,7 +61,7 @@ Fixes for findings of a second AI-assisted adversarial review (of rc.2).
 - **Demo:** DOM ids derived from record ids now use an injective encoding.
 - New regression tests R11 and R12, and new planted bugs M23 and M24 in the mutation test.
 
-## 0.1.0-rc.2 (unpublished)
+## 0.1.0-rc.2 (not published)
 
 Fixes for findings of an AI-assisted adversarial pre-release review of rc.1 (an AI reviewer working independently of the authors; not a human security review). Each fix has a regression test
 in `tests/regressions.test.js`, and most also have a benchmark case and a planted bug in the
@@ -83,6 +104,6 @@ mutation test.
   evaluation report updated. The documentation now states that citations of evidence erased
   later in a record cannot be re-checked on import.
 
-## 0.1.0-rc.1 (unpublished, superseded)
+## 0.1.0-rc.1 (not published, superseded)
 
 First release candidate.

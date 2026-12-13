@@ -7,7 +7,7 @@ optional.
 
 ## Tested
 
-All checks below were run for release candidate 0.1.0-rc.4 on macOS 26.7 (Apple silicon, arm64).
+All checks below were run for release candidates 0.1.0-rc.4 and 0.1.0-rc.5 on macOS 26.7 (Apple silicon, arm64).
 The Node.js builds are the official ones from nodejs.org, each checked against its published
 SHA-256 sum.
 

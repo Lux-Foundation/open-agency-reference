@@ -1,11 +1,14 @@
 # Contributing
 
-> **Status:** this repository is a release candidate that has not been published. The licence and
-> the contribution terms (for example, whether a contributor licence agreement or a
-> Developer Certificate of Origin sign-off is required) will be settled before publication; see
-> [LICENSE-PENDING.md](LICENSE-PENDING.md). Until then, please do not submit contributions.
+This is an experimental research reference implementation. Contributions are welcome, especially
+benchmark cases written by people outside the project, reports of limitations, and evaluations.
 
-The guidelines below are what is intended once the project is open.
+- **Licence of contributions.** Contributions are accepted under the repository's
+  [MIT License](LICENSE) (inbound = outbound). There is no contributor licence agreement.
+- **Conduct.** All participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
+- **Security issues.** Report them privately; see [SECURITY.md](SECURITY.md). Do not open a
+  public issue.
+- **Synthetic data only.** Never include real personal data in issues, tests or examples.
 
 ## Principles
 

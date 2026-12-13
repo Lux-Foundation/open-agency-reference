@@ -1,6 +1,7 @@
-# Evaluation report: release candidate 0.1.0-rc.4
+# Evaluation report: release candidate 0.1.0-rc.5
 
-The library code (`src/`) is unchanged from rc.3. rc.4 changes the demo's styles (two accessibility
+The library code (`src/`) is unchanged from rc.3, so all library results apply unchanged. The
+evidence package was regenerated from a clean clone of rc.5. rc.4 changed the demo's styles (two accessibility
 fixes), the test runner, the documentation and the evaluation tooling.
 
 ## Summary
@@ -222,7 +223,7 @@ Details: [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md).
 
 `scripts/a11y-check.mjs` audits the populated demo in headless Chrome against the mechanically
 checkable parts of WCAG 2.2 A and AA. It runs four variants: light and dark colour schemes, each at
-1280 px and 320 px wide. rc.4 has 0 issues. The audit is shown not to be vacuous: it reports 42
+1280 px and 320 px wide. rc.4 and rc.5 have 0 issues. The audit is shown not to be vacuous: it reports 42
 issues against the rc.3 styles (undersized toggles and low-contrast placeholder text), and both
 were fixed. No testing with assistive technologies or their users has been done. Details:
 [docs/ACCESSIBILITY.md](../docs/ACCESSIBILITY.md).

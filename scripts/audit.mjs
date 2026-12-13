@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pre-publication audit of the git repository (tracked files AND full history).
 //
-//   node scripts/audit.mjs [--denylist <file>] [--json <out.json>]
+//   node scripts/audit.mjs [--denylist <file>] [--json <out.json>] [--allow-identity "Name <email>"]
 //
 // --denylist: a local, NOT committed, file of terms (one per line, case-insensitive
 // substrings; lines starting with "re:" are regular expressions) that must not appear,
@@ -29,7 +29,14 @@ const add = (list, check, where, text) => list.push({ check, where, text: String
 const tracked = git('ls-files').split('\n').filter(Boolean);
 const textFiles = tracked.filter((f) => !/\.(png|jpe?g|gif|ico|pdf|zip|gz)$/i.test(f));
 const contents = new Map(textFiles.map((f) => [f, readFileSync(resolve(root, f), 'utf8')]));
-const history = git('log', '--all', '-p', '--no-color', '--format=commit %H%nauthor %an <%ae>%ncommitter %cn <%ce>%n%n%B');
+// --allow-identity "Name <email>": an approved, published author identity. Only the exact
+// author/committer header lines carrying it are exempt from the scans; the same name or address
+// anywhere else (file contents, commit messages) is still reported.
+const allowedIdentity = argv('--allow-identity');
+const historyRaw = git('log', '--all', '-p', '--no-color', '--format=commit %H%nauthor %an <%ae>%ncommitter %cn <%ce>%n%n%B');
+const history = allowedIdentity
+  ? historyRaw.split('\n').filter((l) => l !== `author ${allowedIdentity}` && l !== `committer ${allowedIdentity}`).join('\n')
+  : historyRaw;
 
 // ----------------------------------------------------------------- secrets
 const SECRET_PATTERNS = [
@@ -117,6 +124,7 @@ const branches = git('branch', '--all', '--format=%(refname:short)').trim().spli
 info.push({ check: 'git branches', where: '.git', text: branches.join(', ') });
 const authors = [...new Set(git('log', '--all', '--format=%an <%ae>|%cn <%ce>').trim().split('\n').flatMap((l) => l.split('|')))];
 info.push({ check: 'git authors/committers', where: '.git', text: authors.join('; ') });
+if (allowedIdentity) info.push({ check: 'approved author identity (exempt in author/committer lines only)', where: '.git', text: allowedIdentity });
 const commits = git('rev-list', '--all', '--count').trim();
 info.push({ check: 'git commits', where: '.git', text: commits });
 const everPaths = new Set(git('log', '--all', '--format=', '--name-only').split('\n').filter(Boolean));
